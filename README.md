@@ -56,7 +56,7 @@ at all.
 | 2.0.x  | Twelve typed variants: `llm_request_failed`; the adapter lifecycle events `adapter_connect`, `adapter_disconnect`, `adapter_restart` and `adapter_restart_abandoned`; the MCP server lifecycle events `mcp_server_sandboxed`, `mcp_server_unsandboxed`, `mcp_server_exited`, `mcp_server_restart` and `mcp_server_restart_abandoned`; `mcp_credential_refetched`; and `leak_refused`. `mcp_server` on `SandboxEgressVerdict`. A level on every typed row. The `connection.panic` legacy action. Sequence numbers are never reused after a rewind. No 2.x binary writes the `wasm_skill_call` `Action` label. |
 | 2.2.x  | `request_bytes` and `purpose` on `LlmRequest`. Compaction summary and tool-call probe model calls are recorded as `llm_request` / `llm_response` pairs. |
 | 2.3.x  | The `binary_installed` typed variant. `build` on the `SessionStart` chain head. A `{version, commit, dirty}` detail on the `gateway.start` legacy row. |
-| 3.6.x  | 3.6.0 changes no row. From 3.6.1: three typed variants, `proxy_token_exchanged`, `proxy_run_started` and `proxy_run_ended`. Optional `exchanged_for` on `mcp_credential_injected`. Two `reason` values on `proxy_tool_refused`, `exchange_required` and `exchange_failed`; `record_failed` there also covers a `proxy_token_exchanged` row that could not be written. The `reason` `provider_tool` on `proxy_refused`. `sandbox_egress_verdict` on a run's lane `proxy-<token id>`, with `agent_id` `proxy-run` and `sender_id` `proxy-token:<token id>`. From 3.6.2: optional `timed_out` and `reached` on the `sandbox` of a `tool_result` for an `exec`, each absent when false. A `compaction` row with `via_model: true` for a model's summary of trimmed messages: `extracts.summary` holds the summary, `spans` is empty, and `provider` and `model` name the call. |
+| 3.6.x  | 3.6.0 changes no row. From 3.6.1: three typed variants, `proxy_token_exchanged`, `proxy_run_started` and `proxy_run_ended`. Optional `exchanged_for` on `mcp_credential_injected`. Two `reason` values on `proxy_tool_refused`, `exchange_required` and `exchange_failed`; `record_failed` there also covers a `proxy_token_exchanged` row that could not be written. The `reason` `provider_tool` on `proxy_refused`. `sandbox_egress_verdict` on a run's lane `proxy-<token id>`, with `agent_id` `proxy-run` and `sender_id` `proxy-token:<token id>`. From 3.6.2: optional `timed_out` and `reached` on the `sandbox` of a `tool_result` for an `exec`, each absent when false. A `compaction` row with `via_model: true` for a model's summary of trimmed messages: `extracts.summary` holds the summary, `spans` is empty, and `provider` and `model` name the call. From 3.6.3: three typed variants, `session_grant_revoked`, `subagent_spawn_refused` and `turn_cancelled`. The `reason` `scope_not_allowed` and optional `actor_id` and `channel` on `permission_approval_refused`, now on the session that raised the request, or on `gateway-permissions` when the id matches no pending request. Optional `account_uuid` and `previous_account_uuid` on `approval_chat_set`. |
 | 3.5.x  | Ten typed variants: `child_opened`, `mcp_credential_injected`, `mcp_inject_refused`, `proxy_request`, `proxy_response`, `proxy_refused` and `proxy_archive_redacted`; from 3.5.1 `proxy_tools_listed`, `proxy_tool_call` and `proxy_tool_refused`. Optional `step` on `assistant_tool_calls`, `llm_request` and `llm_response`. Optional `estimated_cost_usd_micros` and `reported` on `llm_response`. `secrets_injected` and optional `inject_host` on `mcp_server_sandboxed`. The `approved_via` kind `grant`, with `grant`. The `reason` `injected_host` on `sandbox_egress_verdict`. The lanes `gateway-proxy`, `proxy-<token id>` and `proxy-<token id>-<label>`. From 3.5.2: optional `identity` (`issuer`, `grant_set?`, `jti?`, `subject_hash?`, `subject?`) on `proxy_request`, `proxy_response`, `proxy_refused`, `proxy_tools_listed`, `proxy_tool_call` and `proxy_tool_refused` for a call made with a JWT; seven `reason` values on `proxy_refused`, `jwt_invalid`, `jwt_expired`, `jwt_wrong_issuer`, `jwt_wrong_audience`, `jwt_keys_unavailable`, `jwt_no_grant` and `jwt_ambiguous_grant`; the lane `proxy-<subject id>-<label>` and the tool-call sender `proxy-subject:<id>`. |
 | 3.4.x  | No new variant. Optional `stop_reason` and `stop_reason_raw` on `llm_response`. Optional `model_time` on `budget_exceeded`. Optional `limits` on the `sandbox` of a `tool_result` for an `exec`. The input cost on `llm_response` now prices prompt-cache writes and reads. |
 | 3.3.x  | Two typed variants: `exec_runtime_at_start` and `exec_runtime_unavailable`. The `denied_reason` kind `non_global_address`, with `address`, on `skill_permission_denied`. Optional `reasoning` on `assistant_tool_calls`. The `denial_reason` value `arguments too long to show for approval`. |
@@ -192,6 +192,12 @@ consume `McpEntryRefused`, `HookDispatched`, and
   identity provider for a token of an MCP server's audience)
 - `ProxyRunStarted`, `ProxyRunEnded` (3.6.1, a client `wirken proxy run`
   started in a container, and how it ended)
+- `SubagentSpawnRefused` (3.6.3, a `spawn_subagent` call past the
+  parent's per-round limit; nothing was spawned)
+- `SessionGrantRevoked` (3.6.3, one session-scoped grant turned off from
+  WebChat)
+- `TurnCancelled` (3.6.3, a chat's turn ended from the surface that holds
+  the chat; the agent is not stopped)
 - `UpdateRefused` (3.0.0, `wirken update` refused inside a Wirken
   `exec`, or a rollback a migrated vault would break)
 - `McpCredentialRefreshDiscarded` (3.0.0, a refreshed OAuth credential
@@ -289,6 +295,14 @@ Fields added to existing variants since 1.4.x:
   the verified identity from 3.0.0.
 - `PermissionDenied`: `denied_by`, `denier_display` (3.0.0), absent when
   no one decided (a timeout or a gate refusal).
+- `PermissionApprovalRefused`: the `reason` `scope_not_allowed` (3.6.3),
+  a decision asking for a grant for the chat on anything but a shell
+  command on the inspection allowlist running in the sandbox; `actor_id`
+  (3.6.3), the presser's platform user id when a channel adapter relayed
+  the attempt; `channel` (3.6.3), the channel the attempt came through.
+- `ApprovalChatSet`: `account_uuid` and `previous_account_uuid` (3.6.3),
+  the Signal account UUID set beside an approval chat named by its
+  number, and the one set before.
 - `PermissionApproved`, `PermissionRenewed`, `PermissionRevoked`,
   `PermissionGrantExpired`, `PermissionGrantPruned`: `channel` (3.0.0),
   the channel a persisted grant applies on; absent for a one-shot
@@ -403,7 +417,7 @@ every variant below carries an `agent_id` and a 1.3.x-typed
 | `PermissionGrantPruned` | `agent_id`, `channel?`, `action_key`, `expires_at` | (none here; reserved) |
 | `PermissionRenewed`    | `agent_id`, `channel?`, `adapter_id?`, `sender_id?`, `action_key`, `approved_by`, `approved_via?`, `previous_expires_at`, `expires_at` | (none here; reserved) |
 | `PermissionRevoked`    | `agent_id`, `channel?`, `action_key`, `revoked_by`, `tier?`, `expires_at?` | (none here; reserved) |
-| `PermissionApprovalRefused` | `request_id`, `action_key?`, `caller`, `reason` (`unauthorized_actor` / `wrong_channel` / `wrong_conversation`), `adapter_id?` | (none here; reserved) |
+| `PermissionApprovalRefused` | `request_id`, `action_key?`, `caller`, `reason` (`unauthorized_actor` / `wrong_channel` / `wrong_conversation` / `scope_not_allowed`), `adapter_id?`, `actor_id?`, `channel?` | (none here; reserved) |
 | `SubagentSessionBound` | `agent_id`, `parent_session_id`, `depth`, `max_permission_tier`, `tools_granted[]`, `offered_tools[]` | (none here; reserved) |
 | `DeliveryConfirmed`    | `target`, `message_id`, `adapter_id?` | (none here; reserved) |
 | `DeliveryFailed`       | `target`, `error`, `adapter_id?` | (none here; reserved) |
@@ -429,7 +443,7 @@ every variant below carries an `agent_id` and a 1.3.x-typed
 | `InboundSenderRemoved` | `channel`, `id`, `group`, `removed_by` | (none here; reserved) |
 | `ApproverAdded`        | `adapter_id`, `user_id`, `display_name`, `added_by` | (none here; reserved) |
 | `ApproverRemoved`      | `adapter_id`, `user_id`, `removed_by` | (none here; reserved) |
-| `ApprovalChatSet`      | `adapter_id`, `previous_conversation_id?`, `conversation_id`, `set_by` | (none here; reserved) |
+| `ApprovalChatSet`      | `adapter_id`, `previous_conversation_id?`, `conversation_id`, `set_by`, `account_uuid?`, `previous_account_uuid?` | (none here; reserved) |
 | `OperatorCommandRefused` | `command` (`senders` / `approvers`; from 3.2.0 also `permissions` / `skills` / `mcp` / `credentials` / `vault` / `audit` / `agents` / `channel` / `cron` / `hooks` / `persona` / `preset` / `webchat` / `zirkel` / `setup` / `import`), `invocation` (the subcommand; empty for `setup` and `import`), `reason` (`inside_exec`) | (none here; reserved) |
 | `SessionLivenessUnavailable` | `error` | (none here; reserved) |
 | `AgentStopped`         | `agent_id`, `stopped_by`, `grants_revoked`, `session_grants_cleared` | (none here; reserved) |
@@ -448,6 +462,9 @@ every variant below carries an `agent_id` and a 1.3.x-typed
 | `ProxyTokenExchanged`  | `token_id`, `agent_id`, `mcp_session`, `server`, `audience`, `expires_at`, `identity` | (none here; reserved) |
 | `ProxyRunStarted`      | `token_id`, `image`, `image_id?`, `image_digest?`, `runtime` (`docker` / `gvisor` / `host`), `container_id`, `command[]`, `mounts[]`, `egress_hosts[]`, `memory_bytes`, `pids`, `nano_cpus` | (none here; reserved) |
 | `ProxyRunEnded`        | `token_id`, `container_id`, `exit_code?`, `stopped?`, `duration_ms` | (none here; reserved) |
+| `SubagentSpawnRefused` | `child_agent_id`, `limit`, `requested` | (none here; reserved) |
+| `SessionGrantRevoked`  | `session_id`, `action_key`, `revoked_by` | (none here; reserved) |
+| `TurnCancelled`        | `cancelled_by`, `approvals_denied` | (none here; reserved) |
 | `ProxyArchiveRedacted` | `sha256`, `operator`, `reason`, `session?` | (none here; reserved) |
 | `UpdateRefused`        | `invocation` (`check` / `install` / `rollback`), `reason` (`inside_exec` / `vault_format`) | (none here; reserved) |
 | `McpCredentialRefreshDiscarded` | `credential`, `reason` (`removed` / `reauthorized` / `unreadable`) | (none here; reserved) |
@@ -630,6 +647,17 @@ those verdicts `agent_id` is `proxy-run`, not an agent, and the sender is
 the token. A `ProxyRefused` with `provider_tool` was not sent: it asked the
 provider to act for the client. All five kinds are forwarded by default at
 `info`, with `proxy-token:<token id>` in the sender column.
+From 3.6.3: `TurnCancelled` is on the chat's own session lane, after the
+results that close the calls the turn left open, and `cancelled_by` is the
+surface's actor, `webchat:<label>` from WebChat. `SessionGrantRevoked` is
+on the session whose grant was turned off; a replay drops that one key and
+keeps the session's other grants. `SubagentSpawnRefused` is on the parent's
+session, before the model reads the error result; `requested` counts the
+round's spawn calls. The three are forwarded by default at `info`. A
+`PermissionApprovalRefused` for a pending request is on the session that
+raised it, where an older row is on a session named by the agent id
+alone; one whose id matches no pending request is on `gateway-permissions`.
+It stays outside the default set.
 `ProxyRefused` with `reason` `budget_exceeded` is a proxy token's spend
 ceiling; it is not a `BudgetExceeded` row and detection 10 does not read
 it. `ChildOpened` is on the session of the turn, with the agent column

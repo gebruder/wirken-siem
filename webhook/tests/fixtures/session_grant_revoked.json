@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-11-29T12:00:00Z",
+  "session_id": "default/webchat/c-0123456789ab",
+  "seq": 21,
+  "kind": "session_grant_revoked",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "session_grant_revoked",
+    "session_id": "default/webchat/c-0123456789ab",
+    "action_key": "shell:ls",
+    "revoked_by": "webchat:3f2a9c1d"
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

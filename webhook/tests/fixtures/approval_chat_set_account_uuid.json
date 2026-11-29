@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-11-29T12:00:00Z",
+  "session_id": "gateway-approvers",
+  "seq": 3,
+  "kind": "approval_chat_set",
+  "trust": "user",
+  "level": "info",
+  "event": {
+    "kind": "approval_chat_set",
+    "adapter_id": "signal",
+    "conversation_id": "+15550100",
+    "set_by": "uid:1000 (operator)",
+    "account_uuid": "6f1c0e4e-0000-4000-8000-000000000001"
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

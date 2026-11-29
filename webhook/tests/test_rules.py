@@ -391,6 +391,11 @@ def test_evaluate_empty_when_no_detection_applies():
         "proxy_run_started.json",
         "proxy_run_ended.json",
         "compaction_via_model.json",
+        "turn_cancelled.json",
+        "session_grant_revoked.json",
+        "subagent_spawn_refused.json",
+        "permission_approval_refused_relayed.json",
+        "approval_chat_set_account_uuid.json",
         # Detection 10 is not ported to the consumer: neither a USD
         # breach nor a model-time one, which carries `model_time` and
         # whose USD fields are not the breach, produces a match.

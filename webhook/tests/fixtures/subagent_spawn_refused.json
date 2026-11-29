@@ -1,0 +1,17 @@
+{
+  "timestamp": "2026-11-29T12:00:00Z",
+  "session_id": "ops/webchat/c-ba9876543210",
+  "seq": 9,
+  "kind": "subagent_spawn_refused",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "subagent_spawn_refused",
+    "child_agent_id": "scout",
+    "limit": 8,
+    "requested": 9
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

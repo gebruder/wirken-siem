@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-11-29T12:00:00Z",
+  "session_id": "default/webchat/c-0123456789ab",
+  "seq": 14,
+  "kind": "turn_cancelled",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "turn_cancelled",
+    "cancelled_by": "webchat:3f2a9c1d",
+    "approvals_denied": 1
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}
