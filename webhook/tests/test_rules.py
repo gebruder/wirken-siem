@@ -672,6 +672,114 @@ def test_http_path_keeps_install_state_across_requests(capsys):
     ]
 
 
+# ---------------------------------------------------------------
+# Detection 14
+# ---------------------------------------------------------------
+
+
+def test_exec_credential_refused_fires_on_a_refused_route_request():
+    m = rules.detect_exec_credential_refused(load_fixture("exec_inject_refused.json"))
+    assert (m["detection"], m["severity"]) == ("exec_credential_refused", "medium")
+    assert (m["agent_id"], m["credential"], m["reason"]) == (
+        "default",
+        "github-token",
+        "method_not_allowed",
+    )
+
+
+def test_exec_credential_refused_fires_on_an_ungranted_credential():
+    ev = load_fixture("exec_inject_refused.json")
+    ev["event"].update(credential="aws-prod", host="", reason="unknown_route")
+    m = rules.detect_exec_credential_refused(ev)
+    assert (m["credential"], m["host"], m["reason"]) == ("aws-prod", "", "unknown_route")
+
+
+def test_exec_credential_refused_ignores_an_injected_request():
+    assert rules.detect_exec_credential_refused(load_fixture("exec_credential_injected.json")) is None
+
+
+# ---------------------------------------------------------------
+# Detection 15
+# ---------------------------------------------------------------
+
+
+def test_workspace_rolled_back_fires_on_a_rollback():
+    m = rules.detect_workspace_rolled_back(load_fixture("workspace_restored.json"))
+    assert (m["detection"], m["severity"]) == ("workspace_rolled_back", "medium")
+    assert (m["agent_id"], m["run_by"], m["restored"]) == ("default", "uid:1000 (operator)", 2)
+    assert (m["conflicts"], m["unavailable"], m["forced"]) == (["README.md"], [], False)
+
+
+def test_workspace_rolled_back_reports_a_forced_rollback():
+    ev = load_fixture("workspace_restored.json")
+    ev["event"]["forced"] = True
+    assert rules.detect_workspace_rolled_back(ev)["forced"] is True
+
+
+def test_workspace_rolled_back_ignores_a_change_row():
+    assert rules.detect_workspace_rolled_back(load_fixture("workspace_changed.json")) is None
+
+
+# ---------------------------------------------------------------
+# Detection 16
+# ---------------------------------------------------------------
+
+LANE = "default/webchat/c-0123456789ab"
+
+
+def _lane_row(seq: int, ts: str, host: str = "h1") -> dict:
+    ev = load_fixture("workspace_changed.json")
+    ev.update(session_id=LANE, seq=seq, timestamp=ts, hostname=host)
+    return ev
+
+
+def test_lane_cut_is_silent_on_rows_after_the_recorded_head():
+    t = rules.LaneHeadTracker()
+    assert t.observe(_lane_row(30, "2026-12-02T12:00:00Z")) == []
+    assert t.observe(load_fixture("lane_head_recorded.json")) == []
+    assert t.observe(_lane_row(31, "2026-12-02T12:00:01Z")) == []
+
+
+def test_lane_cut_ignores_a_row_written_with_its_record():
+    # The head row and the row recording it share a transaction and
+    # can share a timestamp.
+    t = rules.LaneHeadTracker()
+    t.observe(load_fixture("lane_head_recorded.json"))
+    assert t.observe(_lane_row(30, "2026-12-02T12:00:00Z")) == []
+
+
+def test_lane_cut_fires_once_on_a_number_reused_under_the_head():
+    t = rules.LaneHeadTracker()
+    t.observe(load_fixture("lane_head_recorded.json"))
+    (m,) = t.observe(_lane_row(25, "2026-12-02T12:05:00Z"))
+    assert (m["detection"], m["severity"]) == ("lane_cut_under_recorded_head", "high")
+    assert (m["session_id"], m["seq"], m["recorded_head_seq"]) == (LANE, 25, 30)
+    assert t.observe(_lane_row(26, "2026-12-02T12:05:01Z")) == []
+
+
+def test_lane_cut_keeps_hosts_apart():
+    t = rules.LaneHeadTracker()
+    t.observe(load_fixture("lane_head_recorded.json"))
+    assert t.observe(_lane_row(25, "2026-12-02T12:05:00Z", host="h2")) == []
+
+
+def test_evaluate_runs_detection_16_with_a_tracker():
+    t = rules.LaneHeadTracker()
+    assert rules.evaluate(load_fixture("lane_head_recorded.json"), [], None, t) == []
+    out = rules.evaluate(_lane_row(25, "2026-12-02T12:05:00Z"), [], None, t)
+    assert [m["detection"] for m in out] == ["lane_cut_under_recorded_head"]
+    assert rules.evaluate(_lane_row(25, "2026-12-02T12:05:00Z"), []) == []
+
+
+def test_evaluate_routes_detections_14_and_15():
+    assert [m["detection"] for m in rules.evaluate(load_fixture("exec_inject_refused.json"), [])] == [
+        "exec_credential_refused"
+    ]
+    assert [m["detection"] for m in rules.evaluate(load_fixture("workspace_restored.json"), [])] == [
+        "workspace_rolled_back"
+    ]
+
+
 # Defensive: a deep copy of the legacy fixture must not affect the
 # typed fixtures (they live in distinct files but a shared fixture
 # loader bug would cross-contaminate).

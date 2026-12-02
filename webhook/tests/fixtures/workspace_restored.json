@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-12-02T12:00:00Z",
+  "session_id": "gateway-operator",
+  "seq": 9,
+  "kind": "workspace_restored",
+  "trust": "system",
+  "level": "warn",
+  "event": {
+    "kind": "workspace_restored",
+    "agent_id": "default",
+    "scope": "default/webchat/c-0123456789ab",
+    "to_seq": 14,
+    "restored": [
+      {
+        "path": "src/main.rs",
+        "before": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "after": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      {
+        "path": "notes.txt",
+        "before": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "after": null
+      }
+    ],
+    "conflicts": [
+      "README.md"
+    ],
+    "run_by": "uid:1000 (operator)"
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

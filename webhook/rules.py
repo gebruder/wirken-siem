@@ -602,12 +602,123 @@ def detect_downgrade_or_rollback(event: Event) -> Match | None:
     }
 
 
+# ---------------------------------------------------------------
+# Detection 14: exec credential refused
+# ---------------------------------------------------------------
+#
+# Fires on any ExecInjectRefused row: a request an agent's `exec`
+# made on a credential route was turned away. `unknown_route` is a
+# request for a credential not granted to the agent.
+
+
+def detect_exec_credential_refused(event: Event) -> Match | None:
+    if not _is_typed_kind(event, "exec_inject_refused"):
+        return None
+    body = event["event"]
+    return {
+        "detection": "exec_credential_refused",
+        "severity": "medium",
+        "hostname": event.get("hostname"),
+        "session_id": event.get("session_id"),
+        "seq": event.get("seq"),
+        "agent_id": body.get("agent_id"),
+        "credential": body.get("credential"),
+        "host": body.get("host"),
+        "method": body.get("method"),
+        "path": body.get("path"),
+        "reason": body.get("reason"),
+    }
+
+
+# ---------------------------------------------------------------
+# Detection 15: workspace rolled back
+# ---------------------------------------------------------------
+
+
+def detect_workspace_rolled_back(event: Event) -> Match | None:
+    if not _is_typed_kind(event, "workspace_restored"):
+        return None
+    body = event["event"]
+    return {
+        "detection": "workspace_rolled_back",
+        "severity": "medium",
+        "hostname": event.get("hostname"),
+        "session_id": event.get("session_id"),
+        "seq": event.get("seq"),
+        "agent_id": body.get("agent_id"),
+        "scope": body.get("scope"),
+        "to_seq": body.get("to_seq"),
+        "run_by": body.get("run_by"),
+        "restored": len(body.get("restored") or []),
+        "conflicts": body.get("conflicts") or [],
+        "unavailable": body.get("unavailable") or [],
+        "forced": body.get("forced") is True,
+    }
+
+
+# ---------------------------------------------------------------
+# Detection 16: lane cut under its recorded head
+# ---------------------------------------------------------------
+
+
+class LaneHeadTracker:
+    """Holds the highest ``head_seq`` each ``lane_head_recorded`` row
+    named for a lane, per host, and fires on a typed row of that lane
+    timestamped after the record whose ``seq`` is not above it.
+
+    A sequence number is never reused on a lane, and every row at or
+    below a head was written before it, so such a row means the lane
+    was cut back below a head it had and written again. One match per
+    host, lane and recorded head."""
+
+    def __init__(self) -> None:
+        self._heads: dict[tuple[str, str], list[tuple[datetime, int]]] = {}
+        self._fired: set[tuple[str, str, int]] = set()
+
+    def observe(self, event: Event) -> list[Match]:
+        host = event.get("hostname")
+        at = _parse_ts(event.get("timestamp"))
+        if host is None or at is None or not isinstance(event.get("event"), dict):
+            return []
+        if _is_typed_kind(event, "lane_head_recorded"):
+            body = event["event"]
+            lane, head_seq = body.get("lane"), body.get("head_seq")
+            if isinstance(lane, str) and isinstance(head_seq, int):
+                self._heads.setdefault((host, lane), []).append((at, head_seq))
+            return []
+        lane, seq = event.get("session_id"), event.get("seq")
+        if not isinstance(lane, str) or not isinstance(seq, int):
+            return []
+        earlier = [h for t, h in self._heads.get((host, lane), []) if t < at]
+        if not earlier or seq > max(earlier):
+            return []
+        head = max(earlier)
+        if (host, lane, head) in self._fired:
+            return []
+        self._fired.add((host, lane, head))
+        return [
+            {
+                "detection": "lane_cut_under_recorded_head",
+                "severity": "high",
+                "hostname": host,
+                "session_id": lane,
+                "seq": seq,
+                "kind": event.get("kind"),
+                "recorded_head_seq": head,
+            }
+        ]
+
+
 def evaluate(
-    event: Event, skill_dirs: Iterable[str], installs: InstallTracker | None = None
+    event: Event,
+    skill_dirs: Iterable[str],
+    installs: InstallTracker | None = None,
+    lanes: LaneHeadTracker | None = None,
 ) -> list[Match]:
     """Run every detection against a single event. Returns the
-    list of matches (zero, one, or more). Detection 12 runs only with
-    an ``installs`` tracker, which carries state across events."""
+    list of matches (zero, one, or more). Detections 12 and 16 run
+    only with an ``installs`` and a ``lanes`` tracker, which carry
+    state across events."""
     matches: list[Match] = []
     for fn in (
         detect_shell_outbound_fetch,
@@ -618,6 +729,8 @@ def evaluate(
         detect_hook_refused,
         detect_tool_output_redacted,
         detect_downgrade_or_rollback,
+        detect_exec_credential_refused,
+        detect_workspace_rolled_back,
     ):
         result = fn(event)
         if result is not None:
@@ -627,4 +740,6 @@ def evaluate(
         matches.append(sd)
     if installs is not None:
         matches.extend(installs.observe(event))
+    if lanes is not None:
+        matches.extend(lanes.observe(event))
     return matches

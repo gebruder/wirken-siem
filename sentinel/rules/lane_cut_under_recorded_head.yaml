@@ -1,0 +1,53 @@
+id: 7c4f9c41-2a5e-4b8e-a3e0-d1c0a01a0016
+name: Wirken - lane cut under its recorded head
+description: |
+  Detection 16. Each signed chain head is recorded on gateway-heads as
+  a LaneHeadRecorded row naming its lane and head_seq. A sequence
+  number is never reused on a lane and every row at or below a head is
+  written before it, so a row of the lane timestamped after the record
+  with a Seq not above it means the lane was cut back below that head
+  and written again. Keyed on Hostname and lane. Heads recorded more
+  than a day before the cut are outside queryPeriod. A host clock
+  stepped backwards can fire it. The gateway's continuous verification
+  reports the same cut on the host as audit.chain_broken (Detection 5).
+  Requires audit schema 3.6.5 and the default lane_head_recorded
+  forwarding.
+severity: High
+status: Available
+requiredDataConnectors: []
+queryFrequency: PT15M
+queryPeriod: P1D
+triggerOperator: GreaterThan
+triggerThreshold: 0
+suppressionDuration: PT0M
+suppressionEnabled: false
+tactics:
+  - DefenseEvasion
+relevantTechniques:
+  - T1070
+query: |
+  let records = Custom_WirkenSession_CL
+      | where Kind == "lane_head_recorded"
+      | extend body = parse_json(Event)
+      | project
+          Hostname,
+          SessionId = tostring(body.lane),
+          RecordedAt = TimeGenerated,
+          RecordedHeadSeq = tolong(body.head_seq);
+  Custom_WirkenSession_CL
+  | where TimeGenerated > ago(20m) and Kind != "lane_head_recorded"
+  | project TimeGenerated, Hostname, SessionId, Seq = tolong(Seq), Kind
+  | join kind=inner records on Hostname, SessionId
+  | where RecordedAt < TimeGenerated and Seq <= RecordedHeadSeq
+  | summarize
+      FirstSeen = min(TimeGenerated),
+      FirstSeq = min(Seq),
+      Rows = count(),
+      Kinds = make_set(Kind)
+      by Hostname, SessionId, RecordedHeadSeq
+  | summarize arg_max(RecordedHeadSeq, *) by Hostname, SessionId
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Hostname

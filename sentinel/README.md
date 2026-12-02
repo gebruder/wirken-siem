@@ -78,3 +78,6 @@ alarm row is found.
 | `exec_location_disagreement.yaml` | High            | Custom_WirkenSession_CL     |
 | `binary_changed_outside_update.yaml` | High / Informational | Custom_WirkenAudit_CL + Custom_WirkenSession_CL |
 | `downgrade_or_rollback.yaml`    | Medium            | Custom_WirkenSession_CL     |
+| `exec_credential_refused.yaml`  | Medium            | Custom_WirkenSession_CL     |
+| `workspace_rolled_back.yaml`    | Medium            | Custom_WirkenSession_CL     |
+| `lane_cut_under_recorded_head.yaml` | High          | Custom_WirkenSession_CL     |

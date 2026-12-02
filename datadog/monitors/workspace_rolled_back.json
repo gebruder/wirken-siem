@@ -1,0 +1,22 @@
+{
+  "name": "Wirken: agent workspace rolled back",
+  "type": "log alert",
+  "query": "logs(\"@ddsource:wirken @wirken.kind:workspace_restored\").index(\"main\").rollup(\"count\").by(\"@wirken.event.agent_id\").last(\"15m\") > 0",
+  "message": "`wirken agents rollback` put back what an agent's tools changed in its workspace.\n\nDetection: workspace_rolled_back (15)\nSeverity baseline: medium\n\n@wirken.event.scope is the session the changes were taken from, or the agent id for every session of the agent. @wirken.event.forced true is `--force`: files changed since the agent wrote them were overwritten. @wirken.event.conflicts names files left as they were; @wirken.event.unavailable files whose earlier content is not kept. Pivot on host, @wirken.event.agent_id, @wirken.event.run_by, @wirken.event.to_seq.\n\nRequires audit schema 3.6.5 and the default workspace_restored forwarding.\n\n@security-team",
+  "tags": [
+    "service:wirken",
+    "detection:workspace_rolled_back",
+    "source:wirken-siem"
+  ],
+  "options": {
+    "thresholds": {
+      "critical": 0
+    },
+    "notify_audit": true,
+    "include_tags": true,
+    "evaluation_delay": 60,
+    "new_group_delay": 60,
+    "renotify_interval": 30
+  },
+  "priority": 3
+}

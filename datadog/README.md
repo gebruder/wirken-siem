@@ -161,3 +161,10 @@ seen AND no matching alarm-log row within 60s).
 | Binary changed outside update | `monitors/binary_changed_outside_update.json` |
 | No install record (informational) | `monitors/binary_changed_outside_update_unrecorded.json` |
 | Downgrade or rollback         | `monitors/downgrade_or_rollback.json` |
+| Exec credential refused       | `monitors/exec_credential_refused.json` |
+| Workspace rolled back         | `monitors/workspace_rolled_back.json` |
+
+Detection 16 (lane cut under its recorded head) has no monitor: it
+compares each row with the `lane_head_recorded` rows before it, which a
+log monitor cannot do. The Splunk search, the Sentinel rule and the
+webhook consumer carry it.

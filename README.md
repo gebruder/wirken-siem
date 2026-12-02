@@ -21,6 +21,7 @@ binary.
 | 0.8         | 1.3.x – 3.3.x       |
 | 0.9         | 1.3.x – 3.4.x       |
 | 0.10        | 1.3.x – 3.5.x       |
+| 0.11        | 1.3.x – 3.6.x       |
 
 wirken-siem 0.1 shipped detections 1-8 against audit schema 1.3.x
 through 1.8.x. 0.2 adds detections 9 (per-agent cost anomaly) and 10
@@ -45,7 +46,11 @@ Detections 1-6 and 8-13 fire unmodified. 0.6 extends support through
 3.2.x; detections 1-13 fire unmodified. 0.8 extends support through
 3.3.x; detections 1-13 fire unmodified. 0.9 extends support through
 3.4.x; detections 1-13 fire unmodified. 0.10 extends support through
-3.5.x; detections 1-13 fire unmodified.
+3.5.x; detections 1-13 fire unmodified. 0.11 extends support through
+3.6.x and adds detections 14 (exec credential refused), 15 (workspace
+rolled back) and 16 (lane cut under its recorded head), which need
+audit schema 3.6.5; detections 1-13 fire unmodified, and detection 6
+also fires on the 3.6.5 refusal `sandbox_path_holds_keys`.
 
 Audit-schema changes in the 2.x and 3.x series, one row per minor that
 changed something. 2.1.0, 2.4.x and 2.5.x changed the audit schema not
@@ -199,15 +204,16 @@ consume `McpEntryRefused`, `HookDispatched`, and
 - `TurnCancelled` (3.6.3, a chat's turn ended from the surface that holds
   the chat; the agent is not stopped)
 - `LaneHeadRecorded` (3.6.5, each signed chain head written on another
-  lane, recorded on `gateway-heads`)
+  lane, recorded on `gateway-heads`). Detection 16 consumes it.
 - `ObservationSources` (3.6.5, the recorders watching a lane, live or
   not and why)
 - `ExecCredentialInjected`, `ExecInjectRefused` (3.6.5, one request an
   agent's `exec` sent on the route of a credential granted to it, made
-  with the credential set or refused)
+  with the credential set or refused). Detection 14 consumes the refusal.
 - `WorkspaceChanged`, `WorkspaceUnobserved` (3.6.5, what a tool changed
   in an agent's workspace, or a call whose changes were not recorded)
-- `WorkspaceRestored` (3.6.5, `wirken agents rollback`)
+- `WorkspaceRestored` (3.6.5, `wirken agents rollback`). Detection 15
+  consumes it.
 - `ProxyRunTerminalChunk`, `ProxyRunRecordingArchived` (3.6.5, one piece
   of a recorded `wirken proxy run`, and the pieces written to the archive
   bucket when it ended)
@@ -430,6 +436,30 @@ It needs audit schema 2.3.0 and no forwarder opt-in: `binary_installed`
 is forwarded by default. A rollback can move forward, when it undoes a
 downgrade; it fires either way.
 
+### Detections 14 to 16 minimum
+
+Detections 14 (exec credential refused), 15 (workspace rolled back) and
+16 (lane cut under its recorded head) need audit schema 3.6.5 and no
+forwarder opt-in: `exec_inject_refused`, `workspace_restored` and
+`lane_head_recorded` are forwarded by default. Detection 14 fires on any
+refusal; `unknown_route` is an `exec` asking for a credential not granted
+to its agent, and `rate_limited` can repeat under load. Detection 15 fires
+on every rollback; `forced` marks one that overwrote files changed since
+the agent wrote them.
+
+Detection 16 holds, per host and lane, the highest `head_seq` a
+`lane_head_recorded` row named, and fires on a row of that lane
+timestamped after the record whose `seq` is not above it. A sequence
+number is never reused on a lane, and every row at or below a head was
+written before it, so such a row means the lane was cut back below a head
+it had and written again. It reads only forwarded rows: a cut is seen once
+the lane writes a row the forwarder sends. The Splunk search and the
+Sentinel rule look back a day for the record; a host clock stepped
+backwards can fire it. Datadog log monitors cannot compare one row with
+another, so detection 16 has no Datadog monitor. On the host, the
+gateway's continuous verification reports the same cut as
+`audit.chain_broken`, which detection 5 reads.
+
 ## Field index
 
 The detections read from these typed `SessionEvent` variants and
@@ -508,13 +538,13 @@ every variant below carries an `agent_id` and a 1.3.x-typed
 | `SubagentSpawnRefused` | `child_agent_id`, `limit`, `requested` | (none here; reserved) |
 | `SessionGrantRevoked`  | `session_id`, `action_key`, `revoked_by` | (none here; reserved) |
 | `TurnCancelled`        | `cancelled_by`, `approvals_denied` | (none here; reserved) |
-| `LaneHeadRecorded`     | `lane`, `head_seq`, `head_hash` | (none here; reserved) |
+| `LaneHeadRecorded`     | `lane`, `head_seq`, `head_hash` | 16 |
 | `ObservationSources`   | `sources[]` (`{name, live, detail}`; `name` `rollback` / `exec_sandbox` / `container_syscalls` / `exec_credentials` / `landlock` / `egress_unasked` / `egress_broker` / `terminal_capture` / `instruction_files` / `container_commands` / `recording_archive`) | (none here; reserved) |
 | `ExecCredentialInjected` | `agent_id`, `credential`, `host`, `method`, `path` | (none here; reserved) |
-| `ExecInjectRefused`    | `agent_id`, `credential`, `host`, `method`, `path`, `reason` (the `McpInjectRefused` set / `unknown_route`) | (none here; reserved) |
+| `ExecInjectRefused`    | `agent_id`, `credential`, `host`, `method`, `path`, `reason` (the `McpInjectRefused` set / `unknown_route`) | 14 |
 | `WorkspaceChanged`     | `agent_id`, `tool` (`write_file` / `exec` / `generate_image` / `proxy_run`), `changes[]` (`{path, before?, after?}`), `excluded[]?`, `unobserved[]?` | (none here; reserved) |
 | `WorkspaceUnobserved`  | `agent_id`, `tool`, `reason` | (none here; reserved) |
-| `WorkspaceRestored`    | `agent_id`, `scope`, `to_seq?`, `restored[]` (`{path, before?, after?}`), `conflicts[]?`, `unavailable[]?`, `forced?`, `run_by` | (none here; reserved) |
+| `WorkspaceRestored`    | `agent_id`, `scope`, `to_seq?`, `restored[]` (`{path, before?, after?}`), `conflicts[]?`, `unavailable[]?`, `forced?`, `run_by` | 15 |
 | `ProxyRunTerminalChunk` | `token_id`, `index`, `sha256`, `bytes`, `redactions` | (none here; reserved) |
 | `ProxyRunRecordingArchived` | `token_id`, `archived[]`, `failed` | (none here; reserved) |
 | `SandboxEgressUnasked` | `refused` (`{<reason>: count}`; `malformed` / `head_timeout` / `ip_literal` / `port_not_allowed` / `method_not_allowed`), `agent_id`, `channel?`, `adapter_id?`, `sender_id?`, `mcp_server?` | (none here; reserved) |
@@ -719,7 +749,8 @@ written on any other lane, in the transaction that writes the head;
 and no column is set. `wirken audit verify`, and the gateway's continuous
 verification, hold each lane to the newest head recorded for it; the
 gateway reports a lane that no longer holds it as `audit.chain_broken`
-with that lane and the head's `seq`, which detection 5 reads. `ObservationSources` opens each
+with that lane and the head's `seq`, which detection 5 reads. Detection 16
+reads the forwarded copies. `ObservationSources` opens each
 agent session, and is written again when the set changes, and opens a
 `wirken proxy run` lane; a source with `live: false` is something the
 chain cannot show of that lane, with `detail` saying why.
@@ -795,6 +826,9 @@ two different rows under one `(session_id, seq)`.
 | 11 | Exec prompt disagreed with the run | `ExecLocationDisagreement`     | high              |
 | 12 | Binary changed outside `wirken update` | `AuditLegacy` (`gateway.start`) + `BinaryInstalled` | high; informational with no install record |
 | 13 | Downgrade or rollback              | `BinaryInstalled`              | medium            |
+| 14 | Exec credential refused            | `ExecInjectRefused`            | medium            |
+| 15 | Workspace rolled back              | `WorkspaceRestored`            | medium            |
+| 16 | Lane cut under its recorded head   | `LaneHeadRecorded` + any typed row of the lane | high |
 
 ## Layout
 
@@ -807,8 +841,8 @@ two different rows under one `(session_id, seq)`.
   DCR streams `Custom-WirkenAudit_CL` and `Custom-WirkenSession_CL`.
 - `webhook/` reference Python consumer that verifies the
   `X-Wirken-Signature` HMAC over the raw POST body, then runs
-  detections 1-8, 12 and 13 in-process; detections 9 to 11 are not
-  ported to the webhook consumer.
+  detections 1-8 and 12-16 in-process; detections 9 to 11 are not
+  ported to the webhook consumer. Detection 16 has no Datadog monitor.
 
 ## Operating notes
 

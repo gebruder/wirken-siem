@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-02T12:00:00Z",
+  "session_id": "default/webchat/c-0123456789ab",
+  "seq": 13,
+  "kind": "exec_inject_refused",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "exec_inject_refused",
+    "agent_id": "default",
+    "credential": "github-token",
+    "host": "api.github.com",
+    "method": "DELETE",
+    "path": "/repos/o/r",
+    "reason": "method_not_allowed"
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

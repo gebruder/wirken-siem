@@ -38,8 +38,9 @@ pins this invariant.
 
 ## Rules
 
-`rules.py` exports nine pure detection functions (detections 1-8 and
-13) plus `evaluate(event, skill_dirs, installs=None) -> list[match]`.
+`rules.py` exports eleven pure detection functions (detections 1-8 and
+13-15) plus `evaluate(event, skill_dirs, installs=None, lanes=None) ->
+list[match]`.
 Each rule consumes one webhook event dict and returns
 `Optional[Match]`. Detections 9 to 11 are not ported to the webhook
 consumer, so a `budget_exceeded` row produces no match, whichever
@@ -54,6 +55,12 @@ typed row from the same host, timestamped at or after the start,
 shows the typed feed has caught up, because `binary_installed` is
 written while the gateway is stopped and arrives after the restart.
 `InstallTracker.flush()` judges whatever is still held.
+
+Detection 16 lives in `LaneHeadTracker`, which `evaluate` runs when
+given one; the consumer keeps one for its lifetime. It holds, per host
+and lane, the `head_seq` of each `lane_head_recorded` row, and fires
+once per host, lane and recorded head on a row of that lane
+timestamped after the record whose `seq` is not above it.
 
 `chain_tamper_severity(chain_broken, alarm_records)` is Detection 5's
 escalation: `high` when the alarm log holds a record for the same

@@ -57,9 +57,10 @@ def verify_signature(raw_body: bytes, header_value: str | None, secret: str) -> 
 
 def make_app(secret: str, skill_dirs: list[str], logger: logging.Logger) -> Flask:
     app = Flask(__name__)
-    # Detection 12 correlates rows across requests, so its state lives
-    # as long as the app.
+    # Detections 12 and 16 correlate rows across requests, so their
+    # state lives as long as the app.
     installs = rules.InstallTracker()
+    lanes = rules.LaneHeadTracker()
 
     @app.post("/")
     def receive():  # pyright: ignore[reportUnusedFunction]
@@ -80,7 +81,7 @@ def make_app(secret: str, skill_dirs: list[str], logger: logging.Logger) -> Flas
         for event in events:
             if not isinstance(event, dict):
                 continue
-            for match in rules.evaluate(event, skill_dirs, installs):
+            for match in rules.evaluate(event, skill_dirs, installs, lanes):
                 sys.stdout.write(json.dumps(match) + "\n")
                 emitted += 1
         sys.stdout.flush()

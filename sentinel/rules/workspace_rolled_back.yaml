@@ -1,0 +1,43 @@
+id: 7c4f9c41-2a5e-4b8e-a3e0-d1c0a01a0015
+name: Wirken - agent workspace rolled back
+description: |
+  Detection 15. Fires on any WorkspaceRestored row, written by wirken
+  agents rollback on gateway-operator. Scope is the session the
+  changes were taken from, or the agent id for every session of the
+  agent. Forced is --force: files changed since the agent wrote them
+  were overwritten. Requires audit schema 3.6.5 and the default
+  workspace_restored forwarding.
+severity: Medium
+status: Available
+requiredDataConnectors: []
+queryFrequency: PT15M
+queryPeriod: PT15M
+triggerOperator: GreaterThan
+triggerThreshold: 0
+suppressionDuration: PT0M
+suppressionEnabled: false
+tactics:
+  - Impact
+relevantTechniques: []
+query: |
+  Custom_WirkenSession_CL
+  | where Kind == "workspace_restored"
+  | extend body = parse_json(Event)
+  | project
+      TimeGenerated,
+      Hostname,
+      SessionId,
+      Seq,
+      AgentId = tostring(body.agent_id),
+      Scope = tostring(body.scope),
+      ToSeq = tolong(body.to_seq),
+      RunBy = tostring(body.run_by),
+      Restored = array_length(body.restored),
+      Conflicts = array_length(body.conflicts),
+      Unavailable = array_length(body.unavailable),
+      Forced = coalesce(tobool(body.forced), false)
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: HostName
+        columnName: Hostname

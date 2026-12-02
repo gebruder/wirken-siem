@@ -99,3 +99,6 @@ detail as `session` and `seq`.
 | `wirken_d11_exec_location_disagreement`       | `wirken:session` | Detection 11, forwarded by default, recorded by `sessions verify` |
 | `wirken_d12_binary_changed_outside_update`    | both             | Detection 12, informational with no install row |
 | `wirken_d13_downgrade_or_rollback`            | `wirken:session` | Detection 13, forwarded by default |
+| `wirken_d14_exec_credential_refused`          | `wirken:session` | Detection 14, forwarded by default |
+| `wirken_d15_workspace_rolled_back`            | `wirken:session` | Detection 15, forwarded by default |
+| `wirken_d16_lane_cut_under_recorded_head`     | `wirken:session` | Detection 16, looks back 24h for the recorded head |
