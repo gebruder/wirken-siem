@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-02T12:00:00Z",
+  "session_id": "proxy-run1",
+  "seq": 4,
+  "kind": "proxy_run_terminal_chunk",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "proxy_run_terminal_chunk",
+    "token_id": "run1",
+    "index": 0,
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "bytes": 4096,
+    "redactions": 1
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

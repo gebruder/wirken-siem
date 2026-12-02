@@ -1,11 +1,13 @@
 id: 7c4f9c41-2a5e-4b8e-a3e0-d1c0a01a0006
 name: Wirken - MCP entry refused at proxy load
 description: |
-  Detection 6. Fires on any McpEntryRefused row. The MCP entry
-  failed signature verification at proxy load and the client never
-  spawned. `reason` is a closed-set snake_case label: signature_invalid,
-  unsigned, signer_key_missing, signer_key_decode_failed,
-  delegation_required.
+  Detection 6. Fires on any McpEntryRefused row. The proxy refused
+  the MCP entry at load and the client never spawned. `reason` is a
+  closed-set snake_case label: the signature reasons signature_invalid,
+  unsigned, signer_key_missing, signer_key_decode_failed and
+  delegation_required; the sandbox reasons sandbox_config_invalid,
+  sandbox_unavailable, image_unavailable, egress_unsupported_runtime
+  and, from 3.6.5, sandbox_path_holds_keys; and exchange_invalid.
 severity: High
 status: Available
 requiredDataConnectors: []

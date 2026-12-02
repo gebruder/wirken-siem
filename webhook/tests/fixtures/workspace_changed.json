@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-12-02T12:00:00Z",
+  "session_id": "default/webchat/c-0123456789ab",
+  "seq": 15,
+  "kind": "workspace_changed",
+  "trust": "tool",
+  "level": "info",
+  "event": {
+    "kind": "workspace_changed",
+    "agent_id": "default",
+    "tool": "exec",
+    "changes": [
+      {
+        "path": "src/main.rs",
+        "before": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "after": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      {
+        "path": "notes.txt",
+        "before": null,
+        "after": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    ],
+    "excluded": [
+      ".git",
+      "node_modules",
+      "target",
+      ".venv",
+      "__pycache__"
+    ]
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

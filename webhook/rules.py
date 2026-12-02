@@ -353,9 +353,12 @@ def detect_chain_tamper(event: Event) -> Match | None:
 # ---------------------------------------------------------------
 #
 # Fires on any McpEntryRefused row. The MCP client never spawned;
-# the proxy refused the entry at load. `reason` is closed-set
-# (signature_invalid / unsigned / signer_key_missing /
-# signer_key_decode_failed / delegation_required).
+# the proxy refused the entry at load. `reason` is closed-set: the
+# signature reasons (signature_invalid / unsigned / signer_key_missing /
+# signer_key_decode_failed / delegation_required), the sandbox reasons
+# (sandbox_config_invalid / sandbox_unavailable / image_unavailable /
+# egress_unsupported_runtime / sandbox_path_holds_keys) and
+# exchange_invalid.
 
 
 def detect_mcp_entry_refused(event: Event) -> Match | None:

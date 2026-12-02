@@ -1,0 +1,46 @@
+{
+  "timestamp": "2026-12-02T12:00:00Z",
+  "session_id": "default/webchat/c-0123456789ab",
+  "seq": 1,
+  "kind": "observation_sources",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "observation_sources",
+    "sources": [
+      {
+        "name": "rollback",
+        "live": true,
+        "detail": "write_file and exec changes are kept"
+      },
+      {
+        "name": "exec_sandbox",
+        "live": true,
+        "detail": "landlock"
+      },
+      {
+        "name": "container_syscalls",
+        "live": false,
+        "detail": "no container under landlock"
+      },
+      {
+        "name": "exec_credentials",
+        "live": false,
+        "detail": "none granted"
+      },
+      {
+        "name": "landlock",
+        "live": true,
+        "detail": "ABI 6"
+      },
+      {
+        "name": "egress_unasked",
+        "live": true,
+        "detail": "counted at teardown"
+      }
+    ]
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

@@ -56,7 +56,7 @@ at all.
 | 2.0.x  | Twelve typed variants: `llm_request_failed`; the adapter lifecycle events `adapter_connect`, `adapter_disconnect`, `adapter_restart` and `adapter_restart_abandoned`; the MCP server lifecycle events `mcp_server_sandboxed`, `mcp_server_unsandboxed`, `mcp_server_exited`, `mcp_server_restart` and `mcp_server_restart_abandoned`; `mcp_credential_refetched`; and `leak_refused`. `mcp_server` on `SandboxEgressVerdict`. A level on every typed row. The `connection.panic` legacy action. Sequence numbers are never reused after a rewind. No 2.x binary writes the `wasm_skill_call` `Action` label. |
 | 2.2.x  | `request_bytes` and `purpose` on `LlmRequest`. Compaction summary and tool-call probe model calls are recorded as `llm_request` / `llm_response` pairs. |
 | 2.3.x  | The `binary_installed` typed variant. `build` on the `SessionStart` chain head. A `{version, commit, dirty}` detail on the `gateway.start` legacy row. |
-| 3.6.x  | 3.6.0 changes no row. From 3.6.1: three typed variants, `proxy_token_exchanged`, `proxy_run_started` and `proxy_run_ended`. Optional `exchanged_for` on `mcp_credential_injected`. Two `reason` values on `proxy_tool_refused`, `exchange_required` and `exchange_failed`; `record_failed` there also covers a `proxy_token_exchanged` row that could not be written. The `reason` `provider_tool` on `proxy_refused`. `sandbox_egress_verdict` on a run's lane `proxy-<token id>`, with `agent_id` `proxy-run` and `sender_id` `proxy-token:<token id>`. From 3.6.2: optional `timed_out` and `reached` on the `sandbox` of a `tool_result` for an `exec`, each absent when false. A `compaction` row with `via_model: true` for a model's summary of trimmed messages: `extracts.summary` holds the summary, `spans` is empty, and `provider` and `model` name the call. From 3.6.3: three typed variants, `session_grant_revoked`, `subagent_spawn_refused` and `turn_cancelled`. The `reason` `scope_not_allowed` and optional `actor_id` and `channel` on `permission_approval_refused`, now on the session that raised the request, or on `gateway-permissions` when the id matches no pending request. Optional `account_uuid` and `previous_account_uuid` on `approval_chat_set`. |
+| 3.6.x  | 3.6.0 changes no row. From 3.6.1: three typed variants, `proxy_token_exchanged`, `proxy_run_started` and `proxy_run_ended`. Optional `exchanged_for` on `mcp_credential_injected`. Two `reason` values on `proxy_tool_refused`, `exchange_required` and `exchange_failed`; `record_failed` there also covers a `proxy_token_exchanged` row that could not be written. The `reason` `provider_tool` on `proxy_refused`. `sandbox_egress_verdict` on a run's lane `proxy-<token id>`, with `agent_id` `proxy-run` and `sender_id` `proxy-token:<token id>`. From 3.6.2: optional `timed_out` and `reached` on the `sandbox` of a `tool_result` for an `exec`, each absent when false. A `compaction` row with `via_model: true` for a model's summary of trimmed messages: `extracts.summary` holds the summary, `spans` is empty, and `provider` and `model` name the call. From 3.6.3: three typed variants, `session_grant_revoked`, `subagent_spawn_refused` and `turn_cancelled`. The `reason` `scope_not_allowed` and optional `actor_id` and `channel` on `permission_approval_refused`, now on the session that raised the request, or on `gateway-permissions` when the id matches no pending request. Optional `account_uuid` and `previous_account_uuid` on `approval_chat_set`. From 3.6.5: ten typed variants, `lane_head_recorded`, `observation_sources`, `exec_credential_injected`, `exec_inject_refused`, `workspace_changed`, `workspace_unobserved`, `workspace_restored`, `proxy_run_terminal_chunk`, `proxy_run_recording_archived` and `sandbox_egress_unasked`. The lane `gateway-heads`. The sandbox modes `landlock` and `kata` and the runtime `kata`. Four `reason` values on `mcp_inject_refused` and `exec_inject_refused`, `method_not_allowed`, `rate_limited`, `body_too_large` and `unknown_route`. The `denial_source` `command_rule` on `permission_denied`. The `reason` `sandbox_path_holds_keys` on `mcp_entry_refused`. Optional `floor` on `mcp_server_unsandboxed`. Optional `egress_ask`, `instructions`, `instructions_signed` and `recorded` on `proxy_run_started`. |
 | 3.5.x  | Ten typed variants: `child_opened`, `mcp_credential_injected`, `mcp_inject_refused`, `proxy_request`, `proxy_response`, `proxy_refused` and `proxy_archive_redacted`; from 3.5.1 `proxy_tools_listed`, `proxy_tool_call` and `proxy_tool_refused`. Optional `step` on `assistant_tool_calls`, `llm_request` and `llm_response`. Optional `estimated_cost_usd_micros` and `reported` on `llm_response`. `secrets_injected` and optional `inject_host` on `mcp_server_sandboxed`. The `approved_via` kind `grant`, with `grant`. The `reason` `injected_host` on `sandbox_egress_verdict`. The lanes `gateway-proxy`, `proxy-<token id>` and `proxy-<token id>-<label>`. From 3.5.2: optional `identity` (`issuer`, `grant_set?`, `jti?`, `subject_hash?`, `subject?`) on `proxy_request`, `proxy_response`, `proxy_refused`, `proxy_tools_listed`, `proxy_tool_call` and `proxy_tool_refused` for a call made with a JWT; seven `reason` values on `proxy_refused`, `jwt_invalid`, `jwt_expired`, `jwt_wrong_issuer`, `jwt_wrong_audience`, `jwt_keys_unavailable`, `jwt_no_grant` and `jwt_ambiguous_grant`; the lane `proxy-<subject id>-<label>` and the tool-call sender `proxy-subject:<id>`. |
 | 3.4.x  | No new variant. Optional `stop_reason` and `stop_reason_raw` on `llm_response`. Optional `model_time` on `budget_exceeded`. Optional `limits` on the `sandbox` of a `tool_result` for an `exec`. The input cost on `llm_response` now prices prompt-cache writes and reads. |
 | 3.3.x  | Two typed variants: `exec_runtime_at_start` and `exec_runtime_unavailable`. The `denied_reason` kind `non_global_address`, with `address`, on `skill_permission_denied`. Optional `reasoning` on `assistant_tool_calls`. The `denial_reason` value `arguments too long to show for approval`. |
@@ -198,6 +198,21 @@ consume `McpEntryRefused`, `HookDispatched`, and
   WebChat)
 - `TurnCancelled` (3.6.3, a chat's turn ended from the surface that holds
   the chat; the agent is not stopped)
+- `LaneHeadRecorded` (3.6.5, each signed chain head written on another
+  lane, recorded on `gateway-heads`)
+- `ObservationSources` (3.6.5, the recorders watching a lane, live or
+  not and why)
+- `ExecCredentialInjected`, `ExecInjectRefused` (3.6.5, one request an
+  agent's `exec` sent on the route of a credential granted to it, made
+  with the credential set or refused)
+- `WorkspaceChanged`, `WorkspaceUnobserved` (3.6.5, what a tool changed
+  in an agent's workspace, or a call whose changes were not recorded)
+- `WorkspaceRestored` (3.6.5, `wirken agents rollback`)
+- `ProxyRunTerminalChunk`, `ProxyRunRecordingArchived` (3.6.5, one piece
+  of a recorded `wirken proxy run`, and the pieces written to the archive
+  bucket when it ended)
+- `SandboxEgressUnasked` (3.6.5, the requests a sandbox's egress sidecar
+  turned away before asking its broker, counted by reason)
 - `UpdateRefused` (3.0.0, `wirken update` refused inside a Wirken
   `exec`, or a rollback a migrated vault would break)
 - `McpCredentialRefreshDiscarded` (3.0.0, a refreshed OAuth credential
@@ -303,6 +318,34 @@ Fields added to existing variants since 1.4.x:
 - `ApprovalChatSet`: `account_uuid` and `previous_account_uuid` (3.6.3),
   the Signal account UUID set beside an approval chat named by its
   number, and the one set before.
+- `PermissionDenied`: the `denial_source` `command_rule` (3.6.5), an
+  `exec` denied by a `commands` rule in `sandbox.json` under sandbox mode
+  `landlock`; `tier` is absent.
+- `ToolResult`, `ExecRuntimeAtStart`, `ExecRuntimeUnavailable`,
+  `ExecLocationDisagreement`: the sandbox modes `landlock` (3.6.5),
+  `exec` on the host under Landlock and a seccomp filter that refuses
+  network sockets, with `runtime` `host`, and `kata` (3.6.5), `exec` in a
+  virtual machine on Kata Containers. The `runtime` `kata` (3.6.5) on a
+  `ToolResult.sandbox`, `McpServerSandboxed` and `ProxyRunStarted`.
+- `McpInjectRefused`: the `reason` values `method_not_allowed`,
+  `rate_limited` and `body_too_large` (3.6.5); `ExecInjectRefused` shares
+  the set and adds `unknown_route`, a request for a credential not
+  granted to the agent, with an empty `host`.
+- `McpEntryRefused`: the `reason` `sandbox_path_holds_keys` (3.6.5), a
+  path granted to a server with the sandbox off that contains, or sits
+  inside, the vault or a key file.
+- `McpServerUnsandboxed`: `floor` (3.6.5), the confinement a server with
+  the sandbox off runs under on the host, as text: the Landlock ABI, the
+  socket filter and the granted paths. Absent where there is none.
+- `ProxyRunStarted`: `egress_ask` (3.6.5), true for `--egress-ask`, a host
+  `egress_hosts` does not name put to the operator; `instructions`
+  (3.6.5), `[{path, sha256, signer?}]`, the instruction files in the
+  workspace at start; `instructions_signed` (3.6.5), each verified
+  against the skill registry root and mounted read-only; `recorded`
+  (3.6.5), `--record`. The booleans are absent when false and
+  `instructions` when empty. Under sandbox mode `landlock` the run is on
+  the host: `runtime` `host`, `image` empty, and `image_id`
+  `landlock-abi-<n>; <program>`.
 - `PermissionApproved`, `PermissionRenewed`, `PermissionRevoked`,
   `PermissionGrantExpired`, `PermissionGrantPruned`: `channel` (3.0.0),
   the channel a persisted grant applies on; absent for a one-shot
@@ -400,7 +443,7 @@ every variant below carries an `agent_id` and a 1.3.x-typed
 | `ToolResult`           | `agent_id`, `adapter_id?`, `sender_id?`, `call_id`, `tool_name`, `success`, `output` | 2 |
 | `HttpFetch`            | `agent_id?`, `skill_name?`, `host`, `url`, `outcome`, `http_status_code?`, `bytes` | (none here; reserved) |
 | `AuditLegacy`          | `actor_kind`, `actor_id`, `action`, `target`, `detail`                  | 5, 12             |
-| `McpEntryRefused`      | `server_name`, `reason` (`signature_invalid` / `unsigned` / `signer_key_missing` / `signer_key_decode_failed` / `delegation_required`) | 6 |
+| `McpEntryRefused`      | `server_name`, `reason` (`signature_invalid` / `unsigned` / `signer_key_missing` / `signer_key_decode_failed` / `delegation_required` / `sandbox_config_invalid` / `sandbox_unavailable` / `image_unavailable` / `egress_unsupported_runtime` / `exchange_invalid` / `sandbox_path_holds_keys`) | 6 |
 | `HookDispatched`       | `hook_id`, `tool_name`, `agent_id`, `adapter_id?`, `sender_id?`, `decision.kind` (`allow` / `deny` / `timeout` / `unavailable`), `decision.reason?` | 7 |
 | `ToolOutputRedacted`   | `call_id`, `hook_id`, `agent_id`, `adapter_id?`, `sender_id?`, `reason`, `original_sha256`, `original_size`, `redacted_sha256`, `redacted_size` | 8 |
 | `LlmResponse`          | `agent_id`, `credential_id?`, `sender_id?`, `total_cost_usd_micros?`, `input_cost_usd_micros?`, `output_cost_usd_micros?` | 9 |
@@ -429,8 +472,8 @@ every variant below carries an `agent_id` and a 1.3.x-typed
 | `LlmRequest`           | `agent_id`, `credential_id?`, `sender_id?`, `request_id`, `provider`, `model`, `messages_hash`, `tools_hash`, `tools_hash_version`, `request_bytes?`, `purpose?` (`compaction_summary` / `tool_call_probe`; absent for a turn), `step?` | (none here; reserved) |
 | `LlmRequestFailed`     | `agent_id`, `credential_id?`, `sender_id?`, `request_id`, `error`, `latency_ms` | (none here; reserved) |
 | `LeakRefused`          | `agent_id`, `channel?`, `adapter_id?`, `sender_id?`, `credential` (a vault entry name, or from 3.2.0 a key file's path under the data directory: `agents/<id>/identity.key`, `audit/audit-signing.key`, `operator/operator.key`), `surface` (`tool_output` / `tool_arguments` / `provider_request` / `reply` / `user_message` / `skill_load`), `tool_name?`, `server_name?`, `skill_name?` | (none here; reserved) |
-| `McpServerSandboxed`   | `agent_id`, `server_name`, `container_id`, `image`, `image_id?`, `image_digest?`, `runtime` (`docker` / `gvisor` / `host`), `memory_bytes`, `nano_cpus`, `pids`, `mounts[]`, `egress_hosts[]`, `secrets_as_files[]`, `secrets_in_env[]`, `secrets_injected[]`, `inject_host?` | (none here; reserved) |
-| `McpServerUnsandboxed` | `agent_id`, `server_name` | (none here; reserved) |
+| `McpServerSandboxed`   | `agent_id`, `server_name`, `container_id`, `image`, `image_id?`, `image_digest?`, `runtime` (`docker` / `gvisor` / `kata` / `host`), `memory_bytes`, `nano_cpus`, `pids`, `mounts[]`, `egress_hosts[]`, `secrets_as_files[]`, `secrets_in_env[]`, `secrets_injected[]`, `inject_host?` | (none here; reserved) |
+| `McpServerUnsandboxed` | `agent_id`, `server_name`, `floor?` | (none here; reserved) |
 | `McpServerExited`      | `agent_id`, `server_name`, `container_id`, `exit_code?`, `stopped_by_proxy` | (none here; reserved) |
 | `McpServerRestart`     | `agent_id`, `server_name`, `attempt`, `cause` (`exited` / `start_failed` / `initialize_failed` / `credential_changed`), `detail`, `delay_ms`, `ran_for_ms?` | (none here; reserved) |
 | `McpServerRestartAbandoned` | `agent_id`, `server_name`, `attempts`, `last_cause`, `last_detail` | (none here; reserved) |
@@ -448,11 +491,11 @@ every variant below carries an `agent_id` and a 1.3.x-typed
 | `SessionLivenessUnavailable` | `error` | (none here; reserved) |
 | `AgentStopped`         | `agent_id`, `stopped_by`, `grants_revoked`, `session_grants_cleared` | (none here; reserved) |
 | `AgentResumed`         | `agent_id`, `resumed_by` | (none here; reserved) |
-| `ExecRuntimeAtStart`   | `mode` (`off` / `exec_only` / `gvisor`), `runtime?`, `available`, `reason?`, `sidecar_runtime?` | (none here; reserved) |
+| `ExecRuntimeAtStart`   | `mode` (`off` / `exec_only` / `gvisor` / `landlock` / `kata`), `runtime?`, `available`, `reason?`, `sidecar_runtime?` | (none here; reserved) |
 | `ExecRuntimeUnavailable` | `mode`, `runtime?`, `reason`, `agent_id`, `adapter_id?`, `sender_id?` | (none here; reserved) |
 | `ChildOpened`          | `agent_id`, `step?`, `tools[]`, `servers[]?` (`{name, status}`), `key_source?`, `model?`, `refused?` | (none here; reserved) |
 | `McpCredentialInjected` | `agent_id`, `server_name`, `credential`, `host`, `method`, `path`, `exchanged_for?` | (none here; reserved) |
-| `McpInjectRefused`     | `agent_id`, `server_name`, `host`, `method`, `path`, `reason` (`unmapped_path` / `path_shape` / `malformed` / `resolution_failed` / `credential_unavailable` / `credential_in_response` / `record_failed`) | (none here; reserved) |
+| `McpInjectRefused`     | `agent_id`, `server_name`, `host`, `method`, `path`, `reason` (`unmapped_path` / `path_shape` / `malformed` / `resolution_failed` / `credential_unavailable` / `credential_in_response` / `record_failed` / `method_not_allowed` / `rate_limited` / `body_too_large`) | (none here; reserved) |
 | `ProxyRequest`         | `request_id`, `token_id`, `token_name`, `upstream`, `provider`, `model`, `shape` (`openai_chat` / `anthropic_messages`), `stream`, `request_sha256`, `request_bytes`, `credential_id?`, `archived?`, `identity?` | (none here; reserved) |
 | `ProxyResponse`        | `request_id`, `token_id`, `status`, `latency_ms`, `input_tokens?`, `output_tokens?`, `cache_read_input_tokens?`, `cache_creation_input_tokens?`, `total_cost_usd_micros?`, `response_sha256`, `response_bytes`, `complete`, `archived?`, `identity?` | (none here; reserved) |
 | `ProxyRefused`         | `token_id?`, `shape?`, `model?`, `reason` (`unknown_token` / `revoked_token` / `malformed` / `shape_not_spoken` / `model_not_allowed` / `budget_exceeded` / `leak_refused` / `credential_refused` / `record_failed` / `archive_failed` / `jwt_invalid` / `jwt_expired` / `jwt_wrong_issuer` / `jwt_wrong_audience` / `jwt_keys_unavailable` / `jwt_no_grant` / `jwt_ambiguous_grant` / `provider_tool`), `identity?` | (none here; reserved) |
@@ -460,11 +503,21 @@ every variant below carries an `agent_id` and a 1.3.x-typed
 | `ProxyToolCall`        | `call_id`, `token_id`, `agent_id`, `mcp_session`, `tool`, `success`, `latency_ms`, `request_sha256`, `request_bytes`, `response_sha256`, `response_bytes`, `archived?`, `identity?` | (none here; reserved) |
 | `ProxyToolRefused`     | `token_id`, `agent_id?`, `mcp_session?`, `tool?`, `reason` (`no_mcp_grant` / `not_granted` / `definition_changed` / `malformed` / `unavailable` / `record_failed` / `archive_failed` / `exchange_required` / `exchange_failed`), `identity?` | (none here; reserved) |
 | `ProxyTokenExchanged`  | `token_id`, `agent_id`, `mcp_session`, `server`, `audience`, `expires_at`, `identity` | (none here; reserved) |
-| `ProxyRunStarted`      | `token_id`, `image`, `image_id?`, `image_digest?`, `runtime` (`docker` / `gvisor` / `host`), `container_id`, `command[]`, `mounts[]`, `egress_hosts[]`, `memory_bytes`, `pids`, `nano_cpus` | (none here; reserved) |
+| `ProxyRunStarted`      | `token_id`, `image`, `image_id?`, `image_digest?`, `runtime` (`docker` / `gvisor` / `kata` / `host`), `container_id`, `command[]`, `mounts[]`, `egress_hosts[]`, `egress_ask?`, `instructions[]?` (`{path, sha256, signer?}`), `instructions_signed?`, `recorded?`, `memory_bytes`, `pids`, `nano_cpus` | (none here; reserved) |
 | `ProxyRunEnded`        | `token_id`, `container_id`, `exit_code?`, `stopped?`, `duration_ms` | (none here; reserved) |
 | `SubagentSpawnRefused` | `child_agent_id`, `limit`, `requested` | (none here; reserved) |
 | `SessionGrantRevoked`  | `session_id`, `action_key`, `revoked_by` | (none here; reserved) |
 | `TurnCancelled`        | `cancelled_by`, `approvals_denied` | (none here; reserved) |
+| `LaneHeadRecorded`     | `lane`, `head_seq`, `head_hash` | (none here; reserved) |
+| `ObservationSources`   | `sources[]` (`{name, live, detail}`; `name` `rollback` / `exec_sandbox` / `container_syscalls` / `exec_credentials` / `landlock` / `egress_unasked` / `egress_broker` / `terminal_capture` / `instruction_files` / `container_commands` / `recording_archive`) | (none here; reserved) |
+| `ExecCredentialInjected` | `agent_id`, `credential`, `host`, `method`, `path` | (none here; reserved) |
+| `ExecInjectRefused`    | `agent_id`, `credential`, `host`, `method`, `path`, `reason` (the `McpInjectRefused` set / `unknown_route`) | (none here; reserved) |
+| `WorkspaceChanged`     | `agent_id`, `tool` (`write_file` / `exec` / `generate_image` / `proxy_run`), `changes[]` (`{path, before?, after?}`), `excluded[]?`, `unobserved[]?` | (none here; reserved) |
+| `WorkspaceUnobserved`  | `agent_id`, `tool`, `reason` | (none here; reserved) |
+| `WorkspaceRestored`    | `agent_id`, `scope`, `to_seq?`, `restored[]` (`{path, before?, after?}`), `conflicts[]?`, `unavailable[]?`, `forced?`, `run_by` | (none here; reserved) |
+| `ProxyRunTerminalChunk` | `token_id`, `index`, `sha256`, `bytes`, `redactions` | (none here; reserved) |
+| `ProxyRunRecordingArchived` | `token_id`, `archived[]`, `failed` | (none here; reserved) |
+| `SandboxEgressUnasked` | `refused` (`{<reason>: count}`; `malformed` / `head_timeout` / `ip_literal` / `port_not_allowed` / `method_not_allowed`), `agent_id`, `channel?`, `adapter_id?`, `sender_id?`, `mcp_server?` | (none here; reserved) |
 | `ProxyArchiveRedacted` | `sha256`, `operator`, `reason`, `session?` | (none here; reserved) |
 | `UpdateRefused`        | `invocation` (`check` / `install` / `rollback`), `reason` (`inside_exec` / `vault_format`) | (none here; reserved) |
 | `McpCredentialRefreshDiscarded` | `credential`, `reason` (`removed` / `reauthorized` / `unreadable`) | (none here; reserved) |
@@ -658,6 +711,39 @@ round's spawn calls. The three are forwarded by default at `info`. A
 raised it, where an older row is on a session named by the agent id
 alone; one whose id matches no pending request is on `gateway-permissions`.
 It stays outside the default set.
+From 3.6.5: every new kind is forwarded by default, at `info` but for
+`WorkspaceRestored` and `WorkspaceUnobserved`, which are `warn`.
+`LaneHeadRecorded` is on `gateway-heads`, one row per signed chain head
+written on any other lane, in the transaction that writes the head;
+`head_seq` is the head's number on `lane` and `head_hash` its chain hash,
+and no column is set. `wirken audit verify`, and the gateway's continuous
+verification, hold each lane to the newest head recorded for it; the
+gateway reports a lane that no longer holds it as `audit.chain_broken`
+with that lane and the head's `seq`, which detection 5 reads. `ObservationSources` opens each
+agent session, and is written again when the set changes, and opens a
+`wirken proxy run` lane; a source with `live: false` is something the
+chain cannot show of that lane, with `detail` saying why.
+`ExecCredentialInjected` and `ExecInjectRefused` are on the session's
+lane, the injection written before its request is made, with the agent
+column set; they name the credential, never its value, and `path` carries
+no query. `WorkspaceChanged` and `WorkspaceUnobserved` are on the
+session's lane after the call, with the agent column set; on a sub-agent's
+lane `agent_id` names the child. `before` and `after` are SHA-256 hashes
+of content, absent for no file. A `proxy_run` row is on the run token's
+lane with `agent_id` `proxy-run`. `WorkspaceRestored` is on
+`gateway-operator`, sealed by a chain head, with the agent column set.
+`ProxyRunTerminalChunk` and `ProxyRunRecordingArchived` are on the run
+token's lane, `proxy-<token id>`, with `proxy-token:<token id>` in the
+sender column; they carry hashes and counts, not the recording.
+`SandboxEgressUnasked` is written once when a sandbox's broker goes away,
+attributed as that sandbox's `SandboxEgressVerdict` rows are: on the
+session's lane for an agent's `exec`, on `gateway-mcp` with `mcp_server`
+set for a contained MCP server, and on the run token's lane for a
+`wirken proxy run`. It is absent when nothing was turned away. A
+`PermissionDenied` with `denial_source` `command_rule` stays outside a
+detection. Redacting a session rewrites `user_message`,
+`assistant_message` and the paths on `workspace_changed` rows on the
+host; a copy a SIEM already holds keeps them.
 `ProxyRefused` with `reason` `budget_exceeded` is a proxy token's spend
 ceiling; it is not a `BudgetExceeded` row and detection 10 does not read
 it. `ChildOpened` is on the session of the turn, with the agent column

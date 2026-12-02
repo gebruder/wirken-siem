@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-12-02T12:00:00Z",
+  "session_id": "proxy-run1",
+  "seq": 9,
+  "kind": "proxy_run_recording_archived",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "proxy_run_recording_archived",
+    "token_id": "run1",
+    "archived": [
+      "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    ],
+    "failed": 0
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}
