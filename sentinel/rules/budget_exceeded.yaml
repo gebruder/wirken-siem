@@ -9,10 +9,16 @@ description: |
   `model_time`, on a row that carries `model_time`, read from
   WindowModelSeconds and CeilingModelSeconds. On a model-time row the
   USD columns hold the window's USD spend and ceiling beside it, 0
-  where the budget sets none, and are not the breach. Requires audit
-  schema 1.12.0 (the budget_exceeded event) and the default
-  budget_exceeded forwarding; `model_time` is on rows from Wirken main
-  after 3.3.1.
+  where the budget sets none, and are not the breach. `Breach` is
+  `uncounted` on a row that carries `uncounted`: a model call the USD
+  ceiling could not count, because its model has no price entry
+  (`no_price`) or is priced in UncountedCurrency with no USD rate set
+  (`no_usd_rate`). No ceiling was reached: `blocked` is a block budget
+  refusing the call, `alerted` an alert budget letting it run
+  uncounted. Requires audit schema 1.12.0 (the budget_exceeded event)
+  and the default budget_exceeded forwarding; `model_time` is on rows
+  from Wirken main after 3.3.1, `uncounted` on rows from Wirken main
+  after 3.6.5.
 severity: Medium
 status: Available
 requiredDataConnectors: []
@@ -37,11 +43,18 @@ query: |
       AgentId,
       Action = tostring(body.action),
       Window = tostring(body.window),
-      Breach = iff(isnotnull(body.model_time.ceiling_model_seconds), "model_time", "usd"),
+      Breach = case(
+          isnotnull(body.uncounted.reason), "uncounted",
+          isnotnull(body.model_time.ceiling_model_seconds), "model_time",
+          "usd"),
       WindowSpendUsdMicros = tolong(body.window_spend_usd_micros),
       CeilingUsdMicros = tolong(body.ceiling_usd_micros),
       WindowModelSeconds = tolong(body.model_time.window_model_seconds),
-      CeilingModelSeconds = tolong(body.model_time.ceiling_model_seconds)
+      CeilingModelSeconds = tolong(body.model_time.ceiling_model_seconds),
+      UncountedReason = tostring(body.uncounted.reason),
+      UncountedProvider = tostring(body.uncounted.provider),
+      UncountedModel = tostring(body.uncounted.model),
+      UncountedCurrency = tostring(body.uncounted.currency)
 entityMappings:
   - entityType: Account
     fieldMappings:

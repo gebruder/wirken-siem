@@ -422,7 +422,20 @@ sets none, and are not the breach. Each platform keeps the two apart:
 the Splunk search and the Sentinel rule add a `breach` / `Breach`
 column (`usd` or `model_time`) and the model-time figures; Datadog has
 a monitor for each (`budget_exceeded.json` for USD rows,
-`budget_exceeded_model_time.json` for model-time rows). A USD row is
+`budget_exceeded_model_time.json` for model-time rows).
+
+From Wirken main after 3.6.5 a row can report a third thing: a model
+call the USD ceiling could not count. It carries `uncounted`, with
+`reason` `no_price` (the model has no price entry) or `no_usd_rate` (it
+is priced in `uncounted.currency`, such as EUR for `hetzner`, and
+`budget.json` sets no `usd_per_unit` rate for it), and the `provider`
+and `model`. No ceiling was reached, and its USD fields are the window's
+spend and the ceiling. `action` `blocked` is a block budget refusing the
+call; `alerted` is an alert budget letting it run uncounted, once a
+session. The Splunk search and the Sentinel rule report it as `breach` /
+`Breach` `uncounted` with the four fields; Datadog keeps it out of
+`budget_exceeded.json` and reports it with `budget_uncounted.json`. A
+model-time row never carries it. A USD row is
 reported with the fields it always had. The webhook consumer does not
 port this detection.
 
