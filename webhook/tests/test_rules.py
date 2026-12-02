@@ -404,11 +404,17 @@ def test_evaluate_empty_when_no_detection_applies():
         "sandbox_egress_unasked.json",
         "proxy_run_terminal_chunk.json",
         "proxy_run_recording_archived.json",
+        "llm_response_billed.json",
+        "llm_response_billed_no_rate.json",
+        "proxy_response_billed.json",
+        "permission_approved_slack_press.json",
+        "permission_approved_cli_on_slack.json",
         # Detection 10 is not ported to the consumer: neither a USD
         # breach nor a model-time one, which carries `model_time` and
         # whose USD fields are not the breach, produces a match.
         "budget_exceeded_usd.json",
         "budget_exceeded_model_time.json",
+        "budget_exceeded_uncounted.json",
     ],
 )
 def test_evaluate_passes_rows_no_detection_reads(fixture):

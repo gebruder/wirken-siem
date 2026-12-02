@@ -61,7 +61,7 @@ at all.
 | 2.0.x  | Twelve typed variants: `llm_request_failed`; the adapter lifecycle events `adapter_connect`, `adapter_disconnect`, `adapter_restart` and `adapter_restart_abandoned`; the MCP server lifecycle events `mcp_server_sandboxed`, `mcp_server_unsandboxed`, `mcp_server_exited`, `mcp_server_restart` and `mcp_server_restart_abandoned`; `mcp_credential_refetched`; and `leak_refused`. `mcp_server` on `SandboxEgressVerdict`. A level on every typed row. The `connection.panic` legacy action. Sequence numbers are never reused after a rewind. No 2.x binary writes the `wasm_skill_call` `Action` label. |
 | 2.2.x  | `request_bytes` and `purpose` on `LlmRequest`. Compaction summary and tool-call probe model calls are recorded as `llm_request` / `llm_response` pairs. |
 | 2.3.x  | The `binary_installed` typed variant. `build` on the `SessionStart` chain head. A `{version, commit, dirty}` detail on the `gateway.start` legacy row. |
-| 3.6.x  | 3.6.0 changes no row. From 3.6.1: three typed variants, `proxy_token_exchanged`, `proxy_run_started` and `proxy_run_ended`. Optional `exchanged_for` on `mcp_credential_injected`. Two `reason` values on `proxy_tool_refused`, `exchange_required` and `exchange_failed`; `record_failed` there also covers a `proxy_token_exchanged` row that could not be written. The `reason` `provider_tool` on `proxy_refused`. `sandbox_egress_verdict` on a run's lane `proxy-<token id>`, with `agent_id` `proxy-run` and `sender_id` `proxy-token:<token id>`. From 3.6.2: optional `timed_out` and `reached` on the `sandbox` of a `tool_result` for an `exec`, each absent when false. A `compaction` row with `via_model: true` for a model's summary of trimmed messages: `extracts.summary` holds the summary, `spans` is empty, and `provider` and `model` name the call. From 3.6.3: three typed variants, `session_grant_revoked`, `subagent_spawn_refused` and `turn_cancelled`. The `reason` `scope_not_allowed` and optional `actor_id` and `channel` on `permission_approval_refused`, now on the session that raised the request, or on `gateway-permissions` when the id matches no pending request. Optional `account_uuid` and `previous_account_uuid` on `approval_chat_set`. From 3.6.5: ten typed variants, `lane_head_recorded`, `observation_sources`, `exec_credential_injected`, `exec_inject_refused`, `workspace_changed`, `workspace_unobserved`, `workspace_restored`, `proxy_run_terminal_chunk`, `proxy_run_recording_archived` and `sandbox_egress_unasked`. The lane `gateway-heads`. The sandbox modes `landlock` and `kata` and the runtime `kata`. Four `reason` values on `mcp_inject_refused` and `exec_inject_refused`, `method_not_allowed`, `rate_limited`, `body_too_large` and `unknown_route`. The `denial_source` `command_rule` on `permission_denied`. The `reason` `sandbox_path_holds_keys` on `mcp_entry_refused`. Optional `floor` on `mcp_server_unsandboxed`. Optional `egress_ask`, `instructions`, `instructions_signed` and `recorded` on `proxy_run_started`. |
+| 3.6.x  | 3.6.0 changes no row. From 3.6.1: three typed variants, `proxy_token_exchanged`, `proxy_run_started` and `proxy_run_ended`. Optional `exchanged_for` on `mcp_credential_injected`. Two `reason` values on `proxy_tool_refused`, `exchange_required` and `exchange_failed`; `record_failed` there also covers a `proxy_token_exchanged` row that could not be written. The `reason` `provider_tool` on `proxy_refused`. `sandbox_egress_verdict` on a run's lane `proxy-<token id>`, with `agent_id` `proxy-run` and `sender_id` `proxy-token:<token id>`. From 3.6.2: optional `timed_out` and `reached` on the `sandbox` of a `tool_result` for an `exec`, each absent when false. A `compaction` row with `via_model: true` for a model's summary of trimmed messages: `extracts.summary` holds the summary, `spans` is empty, and `provider` and `model` name the call. From 3.6.3: three typed variants, `session_grant_revoked`, `subagent_spawn_refused` and `turn_cancelled`. The `reason` `scope_not_allowed` and optional `actor_id` and `channel` on `permission_approval_refused`, now on the session that raised the request, or on `gateway-permissions` when the id matches no pending request. Optional `account_uuid` and `previous_account_uuid` on `approval_chat_set`. From 3.6.5: ten typed variants, `lane_head_recorded`, `observation_sources`, `exec_credential_injected`, `exec_inject_refused`, `workspace_changed`, `workspace_unobserved`, `workspace_restored`, `proxy_run_terminal_chunk`, `proxy_run_recording_archived` and `sandbox_egress_unasked`. The lane `gateway-heads`. The sandbox modes `landlock` and `kata` and the runtime `kata`. Four `reason` values on `mcp_inject_refused` and `exec_inject_refused`, `method_not_allowed`, `rate_limited`, `body_too_large` and `unknown_route`. The `denial_source` `command_rule` on `permission_denied`. The `reason` `sandbox_path_holds_keys` on `mcp_entry_refused`. Optional `floor` on `mcp_server_unsandboxed`. Optional `egress_ask`, `instructions`, `instructions_signed` and `recorded` on `proxy_run_started`. On Wirken main after 3.6.5: optional `billed` on `llm_response` and `proxy_response`, the cost in the currency a provider prices in where that is not USD, with the rate the USD cost fields were converted at; the provider `hetzner`, priced in EUR. Optional `uncounted` on `budget_exceeded`, a model call a USD ceiling could not count, with `action` `blocked` or `alerted`. `approved_via` and `denied_via` `cli` or `sse` on a decision made there on a request a channel card was also put to, which was recorded as the channel. Slack approval cards: `approved_via` `channel_adapter` `slack`, and `permission_approval_refused` from the Slack adapter. |
 | 3.5.x  | Ten typed variants: `child_opened`, `mcp_credential_injected`, `mcp_inject_refused`, `proxy_request`, `proxy_response`, `proxy_refused` and `proxy_archive_redacted`; from 3.5.1 `proxy_tools_listed`, `proxy_tool_call` and `proxy_tool_refused`. Optional `step` on `assistant_tool_calls`, `llm_request` and `llm_response`. Optional `estimated_cost_usd_micros` and `reported` on `llm_response`. `secrets_injected` and optional `inject_host` on `mcp_server_sandboxed`. The `approved_via` kind `grant`, with `grant`. The `reason` `injected_host` on `sandbox_egress_verdict`. The lanes `gateway-proxy`, `proxy-<token id>` and `proxy-<token id>-<label>`. From 3.5.2: optional `identity` (`issuer`, `grant_set?`, `jti?`, `subject_hash?`, `subject?`) on `proxy_request`, `proxy_response`, `proxy_refused`, `proxy_tools_listed`, `proxy_tool_call` and `proxy_tool_refused` for a call made with a JWT; seven `reason` values on `proxy_refused`, `jwt_invalid`, `jwt_expired`, `jwt_wrong_issuer`, `jwt_wrong_audience`, `jwt_keys_unavailable`, `jwt_no_grant` and `jwt_ambiguous_grant`; the lane `proxy-<subject id>-<label>` and the tool-call sender `proxy-subject:<id>`. |
 | 3.4.x  | No new variant. Optional `stop_reason` and `stop_reason_raw` on `llm_response`. Optional `model_time` on `budget_exceeded`. Optional `limits` on the `sandbox` of a `tool_result` for an `exec`. The input cost on `llm_response` now prices prompt-cache writes and reads. |
 | 3.3.x  | Two typed variants: `exec_runtime_at_start` and `exec_runtime_unavailable`. The `denied_reason` kind `non_global_address`, with `address`, on `skill_permission_denied`. Optional `reasoning` on `assistant_tool_calls`. The `denial_reason` value `arguments too long to show for approval`. |
@@ -352,6 +352,28 @@ Fields added to existing variants since 1.4.x:
   `instructions` when empty. Under sandbox mode `landlock` the run is on
   the host: `runtime` `host`, `image` empty, and `image_id`
   `landlock-abi-<n>; <program>`.
+- `LlmResponse`, `ProxyResponse`: `billed` (Wirken main after 3.6.5),
+  `{currency, input_micros, output_micros, total_micros,
+  usd_micros_per_unit?}`, a call's cost in micros of the currency its
+  provider prices in, for a provider that does not price in USD
+  (`hetzner`, in EUR). `usd_micros_per_unit` is the rate the operator set
+  in `budget.json` (`usd_per_unit`), in USD micros for one unit, and the
+  `*_cost_usd_micros` fields are the conversion at it; with no rate set
+  it is absent and so are they.
+- `BudgetExceeded`: `uncounted` (Wirken main after 3.6.5), `{reason,
+  provider, model, currency?}`, on a row for a model call a USD ceiling
+  could not count: `reason` `no_price`, the model has no price entry, or
+  `no_usd_rate`, it is priced in `currency` with no USD rate set. Written
+  for a provider with a price list. `action` `blocked` is a block
+  budget's refusal; `alerted` is an alert budget letting the call run,
+  once a session. The USD fields carry the window's spend and the
+  ceiling, and are not what was reached.
+- `PermissionApproved` / `PermissionDenied`: `approved_via` /
+  `denied_via` (Wirken main after 3.6.5) is the surface that made the
+  decision: `cli` or `sse` for an answer from `wirken permissions
+  pending`, `wirken agents stop` or WebChat to a request a channel card
+  was also put to, which was recorded as that channel before.
+  `channel_adapter` with `channel` `slack` for a press on a Slack card.
 - `PermissionApproved`, `PermissionRenewed`, `PermissionRevoked`,
   `PermissionGrantExpired`, `PermissionGrantPruned`: `channel` (3.0.0),
   the channel a persisted grant applies on; absent for a one-shot
@@ -476,8 +498,8 @@ every variant below carries an `agent_id` and a 1.3.x-typed
 | `McpEntryRefused`      | `server_name`, `reason` (`signature_invalid` / `unsigned` / `signer_key_missing` / `signer_key_decode_failed` / `delegation_required` / `sandbox_config_invalid` / `sandbox_unavailable` / `image_unavailable` / `egress_unsupported_runtime` / `exchange_invalid` / `sandbox_path_holds_keys`) | 6 |
 | `HookDispatched`       | `hook_id`, `tool_name`, `agent_id`, `adapter_id?`, `sender_id?`, `decision.kind` (`allow` / `deny` / `timeout` / `unavailable`), `decision.reason?` | 7 |
 | `ToolOutputRedacted`   | `call_id`, `hook_id`, `agent_id`, `adapter_id?`, `sender_id?`, `reason`, `original_sha256`, `original_size`, `redacted_sha256`, `redacted_size` | 8 |
-| `LlmResponse`          | `agent_id`, `credential_id?`, `sender_id?`, `total_cost_usd_micros?`, `input_cost_usd_micros?`, `output_cost_usd_micros?` | 9 |
-| `BudgetExceeded`       | `agent_id`, `credential_id?`, `action` (`alerted` / `blocked`), `window`, `window_spend_usd_micros`, `ceiling_usd_micros`, `model_time?` (`window_model_seconds`, `ceiling_model_seconds`; Wirken main after 3.3.1) | 10 |
+| `LlmResponse`          | `agent_id`, `credential_id?`, `sender_id?`, `total_cost_usd_micros?`, `input_cost_usd_micros?`, `output_cost_usd_micros?`, `billed?` | 9 |
+| `BudgetExceeded`       | `agent_id`, `credential_id?`, `action` (`alerted` / `blocked`), `window`, `window_spend_usd_micros`, `ceiling_usd_micros`, `model_time?` (`window_model_seconds`, `ceiling_model_seconds`; Wirken main after 3.3.1), `uncounted?` (`reason` `no_price` / `no_usd_rate`, `provider`, `model`, `currency?`; Wirken main after 3.6.5) | 10 |
 | `SandboxEgressVerdict` | `agent_id`, `channel?`, `adapter_id?`, `sender_id?`, `host`, `port`, `method?` (3.2.1: `CONNECT`, or a plain-HTTP verb), `allowed`, `reason?` (`mode_none` / `not_allowed` / `ip_literal` / `port_not_allowed` / `method_not_allowed` / `malformed` / `resolution_failed` / `sensitivity_refused` / `record_failed` / `injected_host`), `mode` (`none` / `allowlist` / `open`), `sensitivity_basis[]`, `escalated` | (none here; reserved) |
 | `SandboxEgressUnsupported` | `agent_id`, `channel?`, `adapter_id?`, `sender_id?`, `mode` | (none here; reserved) |
 | `MemoryEntryWritten`   | `agent_id`, `channel`, `adapter_id`, `sender_id`, `entry_id`, `origin_session_id` | (none here; reserved) |
@@ -527,7 +549,7 @@ every variant below carries an `agent_id` and a 1.3.x-typed
 | `McpCredentialInjected` | `agent_id`, `server_name`, `credential`, `host`, `method`, `path`, `exchanged_for?` | (none here; reserved) |
 | `McpInjectRefused`     | `agent_id`, `server_name`, `host`, `method`, `path`, `reason` (`unmapped_path` / `path_shape` / `malformed` / `resolution_failed` / `credential_unavailable` / `credential_in_response` / `record_failed` / `method_not_allowed` / `rate_limited` / `body_too_large`) | (none here; reserved) |
 | `ProxyRequest`         | `request_id`, `token_id`, `token_name`, `upstream`, `provider`, `model`, `shape` (`openai_chat` / `anthropic_messages`), `stream`, `request_sha256`, `request_bytes`, `credential_id?`, `archived?`, `identity?` | (none here; reserved) |
-| `ProxyResponse`        | `request_id`, `token_id`, `status`, `latency_ms`, `input_tokens?`, `output_tokens?`, `cache_read_input_tokens?`, `cache_creation_input_tokens?`, `total_cost_usd_micros?`, `response_sha256`, `response_bytes`, `complete`, `archived?`, `identity?` | (none here; reserved) |
+| `ProxyResponse`        | `request_id`, `token_id`, `status`, `latency_ms`, `input_tokens?`, `output_tokens?`, `cache_read_input_tokens?`, `cache_creation_input_tokens?`, `total_cost_usd_micros?`, `response_sha256`, `response_bytes`, `complete`, `archived?`, `identity?`, `billed?` | (none here; reserved) |
 | `ProxyRefused`         | `token_id?`, `shape?`, `model?`, `reason` (`unknown_token` / `revoked_token` / `malformed` / `shape_not_spoken` / `model_not_allowed` / `budget_exceeded` / `leak_refused` / `credential_refused` / `record_failed` / `archive_failed` / `jwt_invalid` / `jwt_expired` / `jwt_wrong_issuer` / `jwt_wrong_audience` / `jwt_keys_unavailable` / `jwt_no_grant` / `jwt_ambiguous_grant` / `provider_tool`), `identity?` | (none here; reserved) |
 | `ProxyToolsListed`     | `token_id`, `agent_id`, `mcp_session`, `servers[]`, `tools[]`, `tools_sha256`, `archived?`, `identity?` | (none here; reserved) |
 | `ProxyToolCall`        | `call_id`, `token_id`, `agent_id`, `mcp_session`, `tool`, `success`, `latency_ms`, `request_sha256`, `request_bytes`, `response_sha256`, `response_bytes`, `archived?`, `identity?` | (none here; reserved) |
@@ -775,6 +797,19 @@ set for a contained MCP server, and on the run token's lane for a
 detection. Redacting a session rewrites `user_message`,
 `assistant_message` and the paths on `workspace_changed` rows on the
 host; a copy a SIEM already holds keeps them.
+On Wirken main after 3.6.5: `billed` rides `llm_response`, outside the
+default forwarded set, and `proxy_response`, forwarded by default. A row
+with `billed` and no `usd_micros_per_unit` has no USD cost, so detection
+9 does not count it. `budget_exceeded` with `uncounted` is forwarded by
+default like every `budget_exceeded`, at `info`. A Slack session's
+approval now posts a card in Slack; its `permission_approved` and
+`permission_denied` rows say `channel_adapter` `slack`, and a press by
+someone not on the approver list is a `permission_approval_refused` from
+the Slack adapter. `permission_denied` is forwarded by default;
+`permission_approved` and `permission_approval_refused` are not. A decision row's
+`approved_via` or `denied_via` names where it was made, so a CLI answer
+to a request a Telegram, Signal, Discord or Slack card was waiting on
+reads `cli` where it read the channel.
 `ProxyRefused` with `reason` `budget_exceeded` is a proxy token's spend
 ceiling; it is not a `BudgetExceeded` row and detection 10 does not read
 it. `ChildOpened` is on the session of the turn, with the agent column

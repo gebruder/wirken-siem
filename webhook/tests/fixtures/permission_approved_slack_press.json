@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-12-02T18:20:40Z",
+  "session_id": "slackbot/slack/D0AQ1PPAGEP",
+  "seq": 247,
+  "kind": "permission_approved",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "permission_approved",
+    "action_key": "shell:date",
+    "agent_id": "slackbot",
+    "approved_by": "U07P53Y41FF",
+    "approver_display": "davi",
+    "scope": "one_shot",
+    "approved_via": {
+      "kind": "channel_adapter",
+      "channel": "slack"
+    },
+    "adapter_id": "slack",
+    "sender_id": "U07P53Y41FF",
+    "tier": "tier2"
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

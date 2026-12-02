@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-12-02T18:20:40Z",
+  "session_id": "slackbot/slack/D0AQ1PPAGEP",
+  "seq": 245,
+  "kind": "budget_exceeded",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "budget_exceeded",
+    "agent_id": "slackbot",
+    "credential_id": "slackbot-hetzner-key",
+    "window_spend_usd_micros": 1250000,
+    "ceiling_usd_micros": 5000000,
+    "window": "day",
+    "action": "alerted",
+    "uncounted": {
+      "reason": "no_usd_rate",
+      "provider": "hetzner",
+      "model": "zai-org/GLM-5.3-Flash",
+      "currency": "EUR"
+    }
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-12-02T18:20:40Z",
+  "session_id": "slackbot/slack/D0AQ1PPAGEP",
+  "seq": 246,
+  "kind": "llm_response",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "llm_response",
+    "request_id": "req-9d6008b1",
+    "finish_reason": "tool_calls",
+    "input_tokens": 5076,
+    "output_tokens": 44,
+    "latency_ms": 546,
+    "agent_id": "slackbot",
+    "credential_id": "slackbot-hetzner-key",
+    "input_cost_usd_micros": 549,
+    "output_cost_usd_micros": 19,
+    "total_cost_usd_micros": 568,
+    "billed": {
+      "currency": "EUR",
+      "input_micros": 507,
+      "output_micros": 17,
+      "total_micros": 524,
+      "usd_micros_per_unit": 1082500
+    }
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

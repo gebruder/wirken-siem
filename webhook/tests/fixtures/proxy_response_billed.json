@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-02T18:20:40Z",
+  "session_id": "proxy-run1-chat",
+  "seq": 12,
+  "kind": "proxy_response",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "proxy_response",
+    "request_id": "req-1",
+    "token_id": "run1",
+    "status": 200,
+    "latency_ms": 410,
+    "input_tokens": 1200,
+    "output_tokens": 80,
+    "cache_read_input_tokens": 1000,
+    "total_cost_usd_micros": 69,
+    "billed": {
+      "currency": "EUR",
+      "input_micros": 45,
+      "output_micros": 19,
+      "total_micros": 64,
+      "usd_micros_per_unit": 1082500
+    },
+    "response_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "response_bytes": 2048,
+    "complete": true
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}
