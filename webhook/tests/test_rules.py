@@ -415,6 +415,7 @@ def test_evaluate_empty_when_no_detection_applies():
         "budget_exceeded_usd.json",
         "budget_exceeded_model_time.json",
         "budget_exceeded_uncounted.json",
+        "attestation_v2.json",
     ],
 )
 def test_evaluate_passes_rows_no_detection_reads(fixture):
