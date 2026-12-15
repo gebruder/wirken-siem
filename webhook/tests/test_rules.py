@@ -416,6 +416,7 @@ def test_evaluate_empty_when_no_detection_applies():
         "budget_exceeded_model_time.json",
         "budget_exceeded_uncounted.json",
         "attestation_v2.json",
+        "mcp_call_refused.json",
     ],
 )
 def test_evaluate_passes_rows_no_detection_reads(fixture):
@@ -699,6 +700,17 @@ def test_exec_credential_refused_fires_on_an_ungranted_credential():
     ev["event"].update(credential="aws-prod", host="", reason="unknown_route")
     m = rules.detect_exec_credential_refused(ev)
     assert (m["credential"], m["host"], m["reason"]) == ("aws-prod", "", "unknown_route")
+
+
+def test_exec_credential_refused_fires_on_a_provider_credential():
+    ev = load_fixture("exec_inject_refused.json")
+    ev["event"].update(credential="openai-key", host="api.openai.com", reason="provider_credential")
+    m = rules.detect_exec_credential_refused(ev)
+    assert (m["detection"], m["credential"], m["reason"]) == (
+        "exec_credential_refused",
+        "openai-key",
+        "provider_credential",
+    )
 
 
 def test_exec_credential_refused_ignores_an_injected_request():
