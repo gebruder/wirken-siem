@@ -417,6 +417,8 @@ def test_evaluate_empty_when_no_detection_applies():
         "budget_exceeded_uncounted.json",
         "attestation_v2.json",
         "mcp_call_refused.json",
+        "adapter_unconfined.json",
+        "proxy_tool_repeated.json",
     ],
 )
 def test_evaluate_passes_rows_no_detection_reads(fixture):

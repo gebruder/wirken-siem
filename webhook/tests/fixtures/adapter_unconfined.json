@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-12-27T12:00:00Z",
+  "session_id": "gateway-adapters",
+  "seq": 3,
+  "kind": "adapter_unconfined",
+  "trust": "system",
+  "level": "warn",
+  "event": {
+    "kind": "adapter_unconfined",
+    "adapter_id": "slack",
+    "channel": "slack",
+    "platform": "macos",
+    "reason": "Landlock confinement is only available on Linux"
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}
