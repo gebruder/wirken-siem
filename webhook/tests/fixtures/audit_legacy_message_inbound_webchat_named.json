@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-28T12:00:00+00:00",
+  "actor_kind": "user",
+  "actor_id": "webchat:alice",
+  "action": "message.inbound",
+  "target": "webchat:0b1c2d3e-4f50-4172-8394-a5b6c7d8e9f0",
+  "channel": "webchat",
+  "session": "c-0123456789ab",
+  "detail": {
+    "content": "hello"
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

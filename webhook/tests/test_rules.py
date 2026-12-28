@@ -45,6 +45,13 @@ def test_shell_outbound_fetch_fires_on_curl():
     assert match["agent_id"] == "default"
 
 
+def test_a_named_webchat_login_is_reported_as_the_sender():
+    ev = load_fixture("assistant_tool_calls_webchat_named.json")
+    matches = {m["detection"]: m for m in rules.evaluate(ev, [])}
+    for name in ("shell_outbound_fetch", "exec_fork_pairing"):
+        assert matches[name]["sender_id"] == "webchat:alice"
+
+
 def test_shell_outbound_fetch_canonicalises_verb_path_and_case():
     ev = load_fixture("assistant_tool_calls.json")
     ev["event"]["calls"][0]["arguments"] = json.dumps(
@@ -419,6 +426,8 @@ def test_evaluate_empty_when_no_detection_applies():
         "mcp_call_refused.json",
         "adapter_unconfined.json",
         "proxy_tool_repeated.json",
+        "turn_interrupted.json",
+        "audit_legacy_message_inbound_webchat_named.json",
     ],
 )
 def test_evaluate_passes_rows_no_detection_reads(fixture):

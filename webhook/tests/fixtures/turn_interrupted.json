@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-28T12:00:00Z",
+  "session_id": "default/webchat/c-0123456789ab",
+  "seq": 9,
+  "kind": "turn_interrupted",
+  "trust": "system",
+  "level": "warn",
+  "event": {
+    "kind": "turn_interrupted",
+    "agent_id": "default",
+    "message_seq": 7
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}
