@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-11-03T00:00:00Z",
+  "session_id": "proxy-0a0a0a0a",
+  "seq": 3,
+  "kind": "sandbox_egress_verdict",
+  "trust": "system",
+  "level": "info",
+  "event": {
+    "kind": "sandbox_egress_verdict",
+    "host": "example.com",
+    "port": 443,
+    "method": "CONNECT",
+    "allowed": false,
+    "reason": "not_allowed",
+    "mode": "allowlist",
+    "sensitivity_basis": [
+      "operator:operator:1cef208cbd1e3353"
+    ],
+    "escalated": true,
+    "agent_id": "proxy-run",
+    "sender_id": "proxy-token:0a0a0a0a"
+  },
+  "service": "wirken",
+  "environment": "test",
+  "hostname": "h1"
+}

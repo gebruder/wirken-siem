@@ -427,6 +427,10 @@ def test_evaluate_empty_when_no_detection_applies():
         "adapter_unconfined.json",
         "proxy_tool_repeated.json",
         "turn_interrupted.json",
+        # An answered `--egress-ask` request, with the operator as rows
+        # to 3.6.10 name them and as later rows do.
+        "sandbox_egress_verdict_operator_3_6_10.json",
+        "sandbox_egress_verdict_operator.json",
         "audit_legacy_message_inbound_webchat_named.json",
     ],
 )
